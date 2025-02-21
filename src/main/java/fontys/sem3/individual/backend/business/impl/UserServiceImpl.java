@@ -59,6 +59,5 @@ public class UserServiceImpl implements IUserService {
         else{
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid role");
         }
-        //test
     }
 }
