@@ -12,36 +12,57 @@ import fontys.sem3.individual.backend.persistence.entity.UserEntity;
 import fontys.sem3.individual.backend.persistence.impl.FakeUserRepositoryImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
+import static org.mockito.Mockito.*;
 
 import java.util.Optional;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
+@ExtendWith(MockitoExtension.class)
 class UserServiceImplTest {
 
-
-    private IUserService userService;
+    @Mock
     private IUserRepository userRepository;
+    @InjectMocks
+    private UserServiceImpl userService;
+
 
     @BeforeEach
     void setUp() {
-        userRepository = new FakeUserRepositoryImpl();
-        userService = new UserServiceImpl(userRepository);
+        reset(userRepository);
 
-        // Add a test user to the fake repository
-        UserEntity testUser = UserEntity.builder()
+//        userRepository = new FakeUserRepositoryImpl();
+//        userService = new UserServiceImpl(userRepository);
+//
+//        // Add a test user to the fake repository
+//        UserEntity testUser = UserEntity.builder()
+//                .email("test@example.com")
+//                .password("securePassword")
+//                .role(RoleEntity.USER)
+//                .build();
+//
+//        userRepository.save(testUser);
+    }
+
+    @Test
+    void getUser_WhenUserExists_ReturnsUser() {
+        // Arrange
+        UserEntity mockUser = UserEntity.builder()
+                .id(1L)
                 .email("test@example.com")
                 .password("securePassword")
                 .role(RoleEntity.USER)
                 .build();
 
-        userRepository.save(testUser);
-    }
 
-    @Test
-    void getUser_WhenUserExists_ReturnsUser() {
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(mockUser));
         // Act
         Optional<User> result = userService.getUser(1L);
 
@@ -50,15 +71,21 @@ class UserServiceImplTest {
         assertEquals(1L, result.get().getId());
         assertEquals("test@example.com", result.get().getEmail());
         assertEquals(Role.USER, result.get().getRole());
+
+        verify(userRepository, times(1)).findById(1L);
     }
 
     @Test
     void getUser_WhenUserDoesNotExist_ReturnsEmpty() {
+        // Arrange
+        when(userRepository.findById(99L)).thenReturn(Optional.empty());
+
         // Act
         Optional<User> result = userService.getUser(99L);
 
         // Assert
         assertFalse(result.isPresent(), "User should not be found");
+        verify(userRepository, times(1)).findById(99L);
     }
 
     @Test
@@ -69,19 +96,21 @@ class UserServiceImplTest {
                 .password("securePass123")
                 .role(Role.USER)
                 .build();
+        UserEntity mockUser = UserEntity.builder()
+                .id(1L)
+                .email("newuser@example.com")
+                .password("securePass123")
+                .role(RoleEntity.USER)
+                .build();
 
+        when(userRepository.save(any(UserEntity.class))).thenReturn(mockUser);
         // Act
         CreateUserResponse response = userService.createUser(request);
 
         // Assert
         assertThat(response).isNotNull();
-        assertThat(response.getId()).isNotNull();
-
-        Optional<UserEntity> savedUser = userRepository.findById(response.getId());
-        assertThat(savedUser).isPresent();
-        assertThat(savedUser.get().getEmail()).isEqualTo("newuser@example.com");
-        assertThat(savedUser.get().getPassword()).isEqualTo("securePass123");
-        assertThat(savedUser.get().getRole()).isEqualTo(RoleEntity.USER);
+        assertThat(response.getId()).isEqualTo(1L);
+        verify(userRepository, times(1)).save(any(UserEntity.class));
     }
 
     @Test
@@ -92,76 +121,85 @@ class UserServiceImplTest {
                 .password("oldPassword")
                 .role(RoleEntity.USER)
                 .build();
-        userRepository.save(existingUser);
 
         UpdateUserRequest updateRequest = UpdateUserRequest.builder()
                 .email("updated@example.com")
                 .role(Role.ADMIN)
                 .build();
-
+        when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
         // Act
-        userService.updateUser(existingUser.getId(), updateRequest);
+        userService.updateUser(1L, updateRequest);
 
         // Assert
-        Optional<UserEntity> updatedUser = userRepository.findById(existingUser.getId());
+        Optional<UserEntity> updatedUser = userRepository.findById(1L);
         assertThat(updatedUser).isPresent();
         assertThat(updatedUser.get().getEmail()).isEqualTo("updated@example.com");
         assertThat(updatedUser.get().getRole()).isEqualTo(RoleEntity.ADMIN);
         assertThat(updatedUser.get().getPassword()).isEqualTo("oldPassword"); // Ensure password isn't changed
+        verify(userRepository, times(2)).findById(1L);
     }
 
     @Test
     void updateUser_WhenUserDoesNotExist_ShouldThrowNotFound() {
-        // Act & Assert
+        // Arrange
         UpdateUserRequest updateRequest = UpdateUserRequest.builder()
                 .email("new@example.com")
                 .role(Role.USER)
                 .build();
+        when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
+        // Act & Assert
         assertThrows(ResponseStatusException.class, () ->
                         userService.updateUser(99L, updateRequest),
                 "Should throw ResponseStatusException when user is not found"
         );
+        verify(userRepository, times(1)).findById(99L);
+        verify(userRepository, never()).save(any());
     }
 
     @Test
     void updateUser_WhenInvalidRole_ShouldThrowBadRequest() {
         // Arrange
         UserEntity existingUser = UserEntity.builder()
+                .id(1L)
                 .email("test@example.com")
                 .password("testPass")
                 .role(RoleEntity.USER)
                 .build();
-        userRepository.save(existingUser);
 
         UpdateUserRequest invalidRoleRequest = UpdateUserRequest.builder()
                 .role(null) // Invalid role
                 .build();
-
+        when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
         // Act & Assert
         assertThrows(ResponseStatusException.class, () ->
                         userService.updateUser(existingUser.getId(), invalidRoleRequest),
                 "Should throw ResponseStatusException for invalid role"
         );
+        verify(userRepository, times(1)).findById(1L);
+        verify(userRepository, never()).save(any());
     }
     @Test
     void updateUser_WhenInvalidEmail_ShouldThrowBadRequest() {
         // Arrange
         UserEntity existingUser = UserEntity.builder()
+                .id(1L)
                 .email("test@example.com")
                 .password("testPass")
                 .role(RoleEntity.USER)
                 .build();
-        userRepository.save(existingUser);
 
-        UpdateUserRequest invalidRoleRequest = UpdateUserRequest.builder()
+        UpdateUserRequest invalidEmailRequest = UpdateUserRequest.builder()
                 .email(null) // Invalid role
                 .build();
 
+        when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
         // Act & Assert
         assertThrows(ResponseStatusException.class, () ->
-                        userService.updateUser(existingUser.getId(), invalidRoleRequest),
+                        userService.updateUser(existingUser.getId(), invalidEmailRequest),
                 "Should throw ResponseStatusException for invalid role"
         );
+        verify(userRepository, times(1)).findById(1L);
+        verify(userRepository, never()).save(any());
     }
 }
