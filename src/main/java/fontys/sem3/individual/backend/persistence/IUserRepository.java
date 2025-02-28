@@ -8,5 +8,5 @@ public interface IUserRepository {
 
     Optional<UserEntity> findById(Long userId);
     UserEntity save(UserEntity user);
-    void update(UserEntity user);
+    void updateUser(UserEntity user);
 }

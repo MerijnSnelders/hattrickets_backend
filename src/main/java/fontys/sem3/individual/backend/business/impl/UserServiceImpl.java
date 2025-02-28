@@ -9,10 +9,8 @@ import fontys.sem3.individual.backend.persistence.IUserRepository;
 import fontys.sem3.individual.backend.persistence.entity.RoleEntity;
 import fontys.sem3.individual.backend.persistence.entity.UserEntity;
 import lombok.AllArgsConstructor;
-import lombok.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
@@ -45,19 +43,13 @@ public class UserServiceImpl implements IUserService {
     public void updateUser(Long id, UpdateUserRequest request) {
         UserEntity user = userRepository.findById(id).orElseThrow(()
                 -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found")) ;
-
         if (request.getEmail() != null && !request.getEmail().isBlank()) {
 
             user.setEmail(request.getEmail());
         }
-        else{
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid email");
-        }
         if (request.getRole() != null) {
             user.setRole(RoleEntity.valueOf(request.getRole().toString()));
         }
-        else{
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid role");
-        }
+        userRepository.updateUser(user);
     }
 }

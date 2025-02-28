@@ -1,6 +1,5 @@
 package fontys.sem3.individual.backend.business.impl;
 
-import fontys.sem3.individual.backend.business.IUserService;
 import fontys.sem3.individual.backend.domain.Role;
 import fontys.sem3.individual.backend.domain.User;
 import fontys.sem3.individual.backend.domain.request.CreateUserRequest;
@@ -9,7 +8,6 @@ import fontys.sem3.individual.backend.domain.response.CreateUserResponse;
 import fontys.sem3.individual.backend.persistence.IUserRepository;
 import fontys.sem3.individual.backend.persistence.entity.RoleEntity;
 import fontys.sem3.individual.backend.persistence.entity.UserEntity;
-import fontys.sem3.individual.backend.persistence.impl.FakeUserRepositoryImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,18 +34,6 @@ class UserServiceImplTest {
     @BeforeEach
     void setUp() {
         reset(userRepository);
-
-//        userRepository = new FakeUserRepositoryImpl();
-//        userService = new UserServiceImpl(userRepository);
-//
-//        // Add a test user to the fake repository
-//        UserEntity testUser = UserEntity.builder()
-//                .email("test@example.com")
-//                .password("securePassword")
-//                .role(RoleEntity.USER)
-//                .build();
-//
-//        userRepository.save(testUser);
     }
 
     @Test
@@ -117,6 +103,7 @@ class UserServiceImplTest {
     void updateUser_WhenUserExists_ShouldUpdateUser() {
         // Arrange
         UserEntity existingUser = UserEntity.builder()
+                .id(1L)
                 .email("old@example.com")
                 .password("oldPassword")
                 .role(RoleEntity.USER)
@@ -131,12 +118,14 @@ class UserServiceImplTest {
         userService.updateUser(1L, updateRequest);
 
         // Assert
+
         Optional<UserEntity> updatedUser = userRepository.findById(1L);
         assertThat(updatedUser).isPresent();
         assertThat(updatedUser.get().getEmail()).isEqualTo("updated@example.com");
         assertThat(updatedUser.get().getRole()).isEqualTo(RoleEntity.ADMIN);
         assertThat(updatedUser.get().getPassword()).isEqualTo("oldPassword"); // Ensure password isn't changed
         verify(userRepository, times(2)).findById(1L);
+        verify(userRepository, times(1)).updateUser(any(UserEntity.class));
     }
 
     @Test
@@ -157,49 +146,4 @@ class UserServiceImplTest {
         verify(userRepository, never()).save(any());
     }
 
-    @Test
-    void updateUser_WhenInvalidRole_ShouldThrowBadRequest() {
-        // Arrange
-        UserEntity existingUser = UserEntity.builder()
-                .id(1L)
-                .email("test@example.com")
-                .password("testPass")
-                .role(RoleEntity.USER)
-                .build();
-
-        UpdateUserRequest invalidRoleRequest = UpdateUserRequest.builder()
-                .role(null) // Invalid role
-                .build();
-        when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
-        // Act & Assert
-        assertThrows(ResponseStatusException.class, () ->
-                        userService.updateUser(existingUser.getId(), invalidRoleRequest),
-                "Should throw ResponseStatusException for invalid role"
-        );
-        verify(userRepository, times(1)).findById(1L);
-        verify(userRepository, never()).save(any());
-    }
-    @Test
-    void updateUser_WhenInvalidEmail_ShouldThrowBadRequest() {
-        // Arrange
-        UserEntity existingUser = UserEntity.builder()
-                .id(1L)
-                .email("test@example.com")
-                .password("testPass")
-                .role(RoleEntity.USER)
-                .build();
-
-        UpdateUserRequest invalidEmailRequest = UpdateUserRequest.builder()
-                .email(null) // Invalid role
-                .build();
-
-        when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
-        // Act & Assert
-        assertThrows(ResponseStatusException.class, () ->
-                        userService.updateUser(existingUser.getId(), invalidEmailRequest),
-                "Should throw ResponseStatusException for invalid role"
-        );
-        verify(userRepository, times(1)).findById(1L);
-        verify(userRepository, never()).save(any());
-    }
 }

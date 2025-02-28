@@ -36,26 +36,15 @@ public class FakeUserRepositoryImpl implements IUserRepository {
     }
 
     @Override
-    public void update(UserEntity user) {
-        Optional<UserEntity> existingUserOpt = findById(user.getId());
-
-        if (existingUserOpt.isPresent()) {
-            UserEntity existingUser = existingUserOpt.get();
-
-            // Only update non-null fields
-            if (user.getEmail() != null && !user.getEmail().isBlank()) {
-                existingUser.setEmail(user.getEmail());
+    public void updateUser(UserEntity user) {
+        int index =0;
+        for (UserEntity userEntity : this.savedUsers) {
+            if (userEntity.getId().equals(user.getId())) {
+                break;
             }
-            if (user.getPassword() != null && !user.getPassword().isBlank()) {
-                existingUser.setPassword(user.getPassword());
-            }
-            if (user.getRole() != null) {
-                existingUser.setRole(user.getRole());
-            }
-        } else {
-            throw new IllegalArgumentException("User not found");
+            index++;
         }
-
+        savedUsers.set(index, user);
     }
 
 }
