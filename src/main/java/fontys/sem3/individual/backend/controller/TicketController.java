@@ -17,6 +17,7 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/tickets")
 @AllArgsConstructor
+@CrossOrigin(origins = "http://localhost:5173")
 public class TicketController {
 
     private final ITicketService ticketService;
