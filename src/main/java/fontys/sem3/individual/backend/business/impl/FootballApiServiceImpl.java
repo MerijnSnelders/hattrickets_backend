@@ -1,0 +1,93 @@
+package fontys.sem3.individual.backend.business.impl;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import fontys.sem3.individual.backend.business.IFootballApiService;
+import fontys.sem3.individual.backend.domain.Match;
+import fontys.sem3.individual.backend.domain.Stadium;
+import fontys.sem3.individual.backend.domain.Team;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class FootballApiServiceImpl implements IFootballApiService {
+    private final RestTemplate restTemplate;
+    private final String API_URL = "https://v3.football.api-sports.io/fixtures";
+    private final String API_KEY = "ba65ba223af07fd1b515fae24da27124"; // find more secure spot
+
+    public FootballApiServiceImpl(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+    }
+
+    @Override
+    public List<Match> getUpcomingFixtures(int leagueId, int season, int limit) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("x-apisports-key", API_KEY);
+        headers.set("x-rapidapi-host", "v3.football.api-sports.io");
+        HttpEntity<String> entity = new HttpEntity<>(headers);
+
+        String url = String.format("%s?league=%d&season=%d", API_URL, leagueId, season);
+
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
+
+        return extractLimitedFixtures(response.getBody(), limit);
+    }
+
+    private List<Match> extractLimitedFixtures(String jsonResponse, int limit) {
+        List<Match> matches = new ArrayList<>();
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            JsonNode root = objectMapper.readTree(jsonResponse);
+            JsonNode fixtures = root.path("response");
+
+            for (int i = 0; i < Math.min(limit, fixtures.size()); i++) {
+                JsonNode fixture = fixtures.get(i);
+                matches.add(parseMatch(fixture));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return matches;
+    }
+
+    private Match parseMatch(JsonNode fixture) {
+        return Match.builder()
+                .id(fixture.get("fixture").get("id").asLong())
+                .date(parseDate(fixture.get("fixture").get("date").asText()))
+                .homeTeam(parseTeam(fixture.get("teams").get("home")))
+                .awayTeam(parseTeam(fixture.get("teams").get("away")))
+                .stadium(parseStadium(fixture.get("fixture").get("venue")))
+                .soldTickets(0L) // API does not provide this data, default to 0
+                .build();
+    }
+
+    private Team parseTeam(JsonNode teamNode) {
+        return Team.builder()
+                .id(teamNode.get("id").asLong())
+                .name(teamNode.get("name").asText())
+                .logo(teamNode.get("logo").asText())
+                .build();
+    }
+
+    private Stadium parseStadium(JsonNode venueNode) {
+        return Stadium.builder()
+                .id(venueNode.get("id").asLong())
+                .name(venueNode.get("name").asText())
+                .capacity(0L) // Capacity not always available, default to 0
+                .image("") // No stadium images in API
+                .build();
+    }
+
+    private LocalDateTime parseDate(String dateString) {
+        return LocalDateTime.parse(dateString, DateTimeFormatter.ISO_DATE_TIME);
+    }
+}
