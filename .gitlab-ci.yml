@@ -27,6 +27,7 @@ staging:
   script:
     - ./gradlew clean assemble
     - docker build -t merijnsnelders/hattrickets:staging .
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
     - docker push merijnsnelders/hattrickets:staging
   only:
     - develop
@@ -35,6 +36,7 @@ deploy:
   script:
     - ./gradlew clean assemble
     - docker build -t merijnsnelders/hattrickets:latest .
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
     - docker push merijnsnelders/hattrickets:latest
   only:
     - main
