@@ -3,10 +3,15 @@ image: gradle:7.5-jdk21
 # Disable the Gradle daemon for CI environments
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  PROJECT_NAME: "HatTrickets"
+  DOCKER_IMAGE: "git.fhict.nl/$(echo I512755 | tr '[:upper:]' '[:lower:]')/hattrickets"
+  JAR_FILE: "build/libs/${PROJECT_NAME}-0.0.1-SNAPSHOT.jar"
 
 stages:
   - build
   - test
+  - staging
+  - deploy
 
 build:
   stage: build
@@ -17,3 +22,19 @@ test:
   stage: test
   script:
     - ./gradlew test
+staging:
+  stage: staging
+  script:
+    - ./gradlew clean assemble
+    - docker build -t merijnsnelders/hattrickets:staging .
+    - docker push merijnsnelders/hattrickets:staging
+  only:
+    - develop
+deploy:
+  stage: deploy
+  script:
+    - ./gradlew clean assemble
+    - docker build -t merijnsnelders/hattrickets:latest .
+    - docker push merijnsnelders/hattrickets:latest
+  only:
+    - main
