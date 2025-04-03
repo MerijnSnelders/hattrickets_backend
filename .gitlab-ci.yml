@@ -30,7 +30,7 @@ staging:
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
     - docker push merijnsnelders/hattrickets:staging
   only:
-    - develop
+    - dev
 deploy:
   stage: deploy
   script:

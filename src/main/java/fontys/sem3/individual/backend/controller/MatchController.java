@@ -10,10 +10,10 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Optional;
 
+//@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/matches")
 @AllArgsConstructor
-@CrossOrigin(origins = "http://localhost:5173")
 public class MatchController {
 
     private final IFootballApiService footballApiService;

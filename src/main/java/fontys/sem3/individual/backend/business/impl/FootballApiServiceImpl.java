@@ -83,7 +83,7 @@ public class FootballApiServiceImpl implements IFootballApiService {
                 .id(venueNode.get("id").asLong())
                 .name(venueNode.get("name").asText())
                 .capacity(0L) // Capacity not always available, default to 0
-                .image("") // No stadium images in API
+                .image("")
                 .build();
     }
 
