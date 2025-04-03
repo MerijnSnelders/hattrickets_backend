@@ -4,6 +4,7 @@ import fontys.sem3.individual.backend.business.IStadiumApiService;
 import fontys.sem3.individual.backend.domain.Stadium;
 import fontys.sem3.individual.backend.domain.request.SearchStadiumRequest;
 import fontys.sem3.individual.backend.domain.response.SearchStadiumResponse;
+import fontys.sem3.individual.backend.domain.response.SearchTeamResponse;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,9 +20,9 @@ public class StadiumController {
     private final IStadiumApiService stadiumApiService;
 
     @GetMapping("/search")
-    public ResponseEntity<SearchStadiumResponse> searchStadiums(@RequestParam String searchQuery,
-                                                                @RequestParam int page,
-                                                                @RequestParam int size) {
+    public ResponseEntity<SearchStadiumResponse> searchTeams(@RequestParam String searchQuery,
+                                                             @RequestParam int page,
+                                                             @RequestParam int size) {
         SearchStadiumRequest searchStadiumRequest = new SearchStadiumRequest(searchQuery, page, size);
 
         return ResponseEntity.ok(stadiumApiService.searchStadiums(searchStadiumRequest.getSearchQuery(), searchStadiumRequest.getPage(), searchStadiumRequest.getSize()));
