@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 public class Ticket {
     private Long id;
     private User user;
-    private Long matchId; //futere class match here
+    private Match match; //futere class match here
     private BigDecimal price;
     private LocalDateTime purchaseDate;
 }

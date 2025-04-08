@@ -14,7 +14,7 @@ public class CorsConfig {
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")  // Past CORS toe op alle endpoints
                         .allowedOrigins("http://localhost:5173") // Frontend URL
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Toegestane HTTP-methodes
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH") // Toegestane HTTP-methodes
                         .allowedHeaders("*") // Alle headers toestaan
                         .allowCredentials(true); // Cookies en authentication headers toestaan
             }

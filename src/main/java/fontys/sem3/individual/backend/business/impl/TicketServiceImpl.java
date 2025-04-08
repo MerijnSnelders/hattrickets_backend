@@ -2,11 +2,13 @@ package fontys.sem3.individual.backend.business.impl;
 
 import fontys.sem3.individual.backend.business.ITicketService;
 import fontys.sem3.individual.backend.business.IUserService;
+import fontys.sem3.individual.backend.domain.Match;
 import fontys.sem3.individual.backend.domain.Ticket;
 import fontys.sem3.individual.backend.domain.User;
 import fontys.sem3.individual.backend.domain.request.BuyTicketRequest;
 import fontys.sem3.individual.backend.domain.response.BuyTicketResponse;
 import fontys.sem3.individual.backend.persistence.ITicketRepository;
+import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
 import fontys.sem3.individual.backend.persistence.entity.RoleEntity;
 import fontys.sem3.individual.backend.persistence.entity.TicketEntity;
 import fontys.sem3.individual.backend.persistence.entity.UserEntity;
@@ -36,7 +38,7 @@ public class TicketServiceImpl implements ITicketService {
                 .build();
         TicketEntity ticketEntity = TicketEntity.builder()
                 .user(foundUserEntity)
-                .matchId(buyTicketRequest.getMatchId())
+                .match(MatchEntity.builder().id(buyTicketRequest.getMatchId()).build())
                 .price(buyTicketRequest.getPrice())
                 .purchaseDate(currentDateTime)
                 .build();
