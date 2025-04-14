@@ -9,18 +9,18 @@ import java.util.Hashtable;
 import java.util.Optional;
 
 @Repository
-public class FakeTicketRepositoryImpl implements ITicketRepository {
+public class FakeTicketRepositoryImpl {//implements ITicketRepository {
 
     private Dictionary<Long, TicketEntity> savedTickets;
     public FakeTicketRepositoryImpl() {savedTickets = new Hashtable<>();}
-    @Override
+   // @Override
     public Long buyTicket(TicketEntity ticket) {
         ticket.setId(Long.valueOf(savedTickets.size() + 1));
         savedTickets.put(ticket.getId(), ticket);
         return ticket.getId();
     }
 
-    @Override
+   // @Override
     public Optional<TicketEntity> getTicket(Long id) {
         return Optional.ofNullable(this.savedTickets.get(id));
     }
