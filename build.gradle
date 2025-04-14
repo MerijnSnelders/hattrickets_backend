@@ -28,6 +28,7 @@ sonar {
 		property "sonar.projectKey", "Hattrickets"
 		property "sonar.projectName", "Hattrickets"
 		property "sonar.qualitygate.wait", true
+		property "sonar.java.binaries", "build/classes"
 	}
 }
 

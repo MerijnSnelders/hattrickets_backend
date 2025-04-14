@@ -34,7 +34,9 @@ build-sonar:
       - "${SONAR_USER_HOME}/cache"
       - sonar-scanner/
 
-  script: gradle sonar
+  script:
+    - ./gradlew build
+    - ./gradlew sonar
   allow_failure: true
 
   rules:
