@@ -23,7 +23,7 @@ build:
 test:
   stage: test
   script:
-    - ./gradlew test
+    - ./gradlew test jacocoTestReport
 
 
 build-sonar:
