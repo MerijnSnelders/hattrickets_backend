@@ -37,7 +37,7 @@ build-sonar:
 
   script:
     - ./gradlew build
-    - ./gradlew sonar
+    - ./gradlew clean test jacocTestReport sonar
   allow_failure: true
 
   rules:
