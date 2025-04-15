@@ -6,6 +6,7 @@ import fontys.sem3.individual.backend.business.IFootballApiService;
 import fontys.sem3.individual.backend.domain.Match;
 import fontys.sem3.individual.backend.domain.Stadium;
 import fontys.sem3.individual.backend.domain.Team;
+import fontys.sem3.individual.backend.domain.response.MatchResponse;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -59,6 +60,26 @@ public class FootballApiServiceImpl implements IFootballApiService {
         return matches;
     }
 
+    @Override
+    public MatchResponse getMatchById(Long matchId){
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("x-apisports-key", API_KEY);
+        HttpEntity<String> entity = new HttpEntity<>(headers);
+
+        String url = API_URL + "?id=" + matchId;
+
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
+        Match match = extractLimitedFixtures(response.getBody(), 1).get(0);
+        return MatchResponse.builder()
+                .id(matchId)
+                .homeTeam(match.getHomeTeam())
+                .awayTeam(match.getAwayTeam())
+                .stadium(match.getStadium())
+                .soldTickets(match.getSoldTickets())
+                .date(match.getDate())
+                .build();
+    }
+
     private Match parseMatch(JsonNode fixture) {
         return Match.builder()
                 .id(fixture.get("fixture").get("id").asLong())
@@ -83,7 +104,7 @@ public class FootballApiServiceImpl implements IFootballApiService {
                 .id(venueNode.get("id").asLong())
                 .name(venueNode.get("name").asText())
                 .capacity(0L) // Capacity not always available, default to 0
-                .image("") // No stadium images in API
+                .image("")
                 .build();
     }
 

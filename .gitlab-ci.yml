@@ -6,10 +6,12 @@ variables:
   PROJECT_NAME: "HatTrickets"
   DOCKER_IMAGE: "git.fhict.nl/$(echo I512755 | tr '[:upper:]' '[:lower:]')/hattrickets"
   JAR_FILE: "build/libs/${PROJECT_NAME}-0.0.1-SNAPSHOT.jar"
+  GIT_DEPTH: 0
 
 stages:
   - build
   - test
+  - build-sonar
   - staging
   - deploy
 
@@ -22,6 +24,28 @@ test:
   stage: test
   script:
     - ./gradlew test
+
+
+build-sonar:
+  stage: build-sonar
+  cache:
+    policy: pull-push
+    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
+    paths:
+      - "${SONAR_USER_HOME}/cache"
+      - sonar-scanner/
+
+  script:
+    - ./gradlew build
+    - ./gradlew sonar
+  allow_failure: true
+
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == 'master'
+    - if: $CI_COMMIT_BRANCH == 'main'
+    - if: $CI_COMMIT_BRANCH == 'dev'
+
 staging:
   stage: staging
   script:
@@ -30,7 +54,7 @@ staging:
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
     - docker push merijnsnelders/hattrickets:staging
   only:
-    - develop
+    - dev
 deploy:
   stage: deploy
   script:

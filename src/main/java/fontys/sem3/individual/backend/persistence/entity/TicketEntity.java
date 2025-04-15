@@ -1,6 +1,7 @@
 package fontys.sem3.individual.backend.persistence.entity;
 
 import fontys.sem3.individual.backend.domain.User;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,10 +15,19 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity
+@Table(name = "Ticket")
 public class TicketEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "user_id")
     private UserEntity user;
-    private Long matchId; //futere class match here
+    @ManyToOne
+    @JoinColumn(name = "match_id")
+    private MatchEntity match;
     private BigDecimal price;
+    @Column(nullable = false, name = "purchase_date")
     private LocalDateTime purchaseDate;
 }

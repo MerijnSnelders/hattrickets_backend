@@ -2,6 +2,7 @@ plugins {
 	id 'java'
 	id 'org.springframework.boot' version '3.4.2'
 	id 'io.spring.dependency-management' version '1.1.7'
+	id "org.sonarqube" version "6.0.1.5171"
 }
 
 group = 'fontys.sem3.individual'
@@ -22,15 +23,31 @@ configurations {
 repositories {
 	mavenCentral()
 }
+sonar {
+	properties {
+		property "sonar.projectKey", "Hattrickets"
+		property "sonar.projectName", "Hattrickets"
+		property "sonar.qualitygate.wait", true
+		property "sonar.java.binaries", "build/classes"
+	}
+}
 
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.data:spring-data-jpa:3.4.3'
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	implementation 'com.mysql:mysql-connector-j:8.4.0'
+	implementation 'org.flywaydb:flyway-mysql:10.0.0'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'jakarta.persistence:jakarta.persistence-api:3.1.0'
+	implementation 'org.hibernate.orm:hibernate-core:6.3.1.Final'
+	testImplementation 'com.h2database:h2:2.2.224'
 }
 
 tasks.named('test') {
