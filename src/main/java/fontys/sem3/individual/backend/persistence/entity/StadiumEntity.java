@@ -16,6 +16,7 @@ public class StadiumEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "api_id")
     private Long apiId;
     private String name;
     private Long capacity;

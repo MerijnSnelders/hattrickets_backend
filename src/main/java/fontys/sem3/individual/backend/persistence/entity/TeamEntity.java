@@ -17,6 +17,7 @@ public class TeamEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "api_id")
     private Long apiId;
     private String name;
     private String logo;

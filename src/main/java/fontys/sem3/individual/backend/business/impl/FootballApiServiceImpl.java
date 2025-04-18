@@ -7,6 +7,9 @@ import fontys.sem3.individual.backend.domain.Match;
 import fontys.sem3.individual.backend.domain.Stadium;
 import fontys.sem3.individual.backend.domain.Team;
 import fontys.sem3.individual.backend.domain.response.MatchResponse;
+import fontys.sem3.individual.backend.persistence.IMatchRepository;
+import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
+import fontys.sem3.individual.backend.persistence.impl.MatchRepositoryImpl;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -18,20 +21,27 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+
 // this needs to be gone
 @Service
+
 public class FootballApiServiceImpl implements IFootballApiService {
     private final RestTemplate restTemplate;
     private static final String API_URL = "https://v3.football.api-sports.io/fixtures";
     private static final String API_KEY = "ba65ba223af07fd1b515fae24da27124"; // find more secure spot
     private static final String FIXTURE = "fixture";
+    private IMatchRepository matchRepository;
 
-    public FootballApiServiceImpl(RestTemplate restTemplate) {
+    public FootballApiServiceImpl(RestTemplate restTemplate, MatchRepositoryImpl impl) {
         this.restTemplate = restTemplate;
+        this.matchRepository = impl;
     }
 
     @Override
     public List<Match> getUpcomingFixtures(int leagueId, int season, int limit) {
+
+        Optional<MatchEntity> m = matchRepository.getMatchByApiId(1035037L);
         HttpHeaders headers = new HttpHeaders();
         headers.set("x-apisports-key", API_KEY);
         headers.set("x-rapidapi-host", "v3.football.api-sports.io");
