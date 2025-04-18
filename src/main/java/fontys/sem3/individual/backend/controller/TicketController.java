@@ -24,10 +24,10 @@ public class TicketController {
     private final IUserService userService;
 
     @PostMapping("/buy")
-    public ResponseEntity<?> buyTicket(@RequestBody @Valid BuyTicketRequest buyTicketRequest) {
+    public ResponseEntity<BuyTicketResponse> buyTicket(@RequestBody @Valid BuyTicketRequest buyTicketRequest) {
         Optional<User> user = userService.getUser(buyTicketRequest.getUserId());
         if (user.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("User not found.");
+            return ResponseEntity.notFound().build();
         }
         BuyTicketResponse response = ticketService.buyTicket(buyTicketRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

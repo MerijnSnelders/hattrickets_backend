@@ -2,7 +2,6 @@ package fontys.sem3.individual.backend.business.impl;
 
 import fontys.sem3.individual.backend.business.ITicketService;
 import fontys.sem3.individual.backend.business.IUserService;
-import fontys.sem3.individual.backend.domain.Match;
 import fontys.sem3.individual.backend.domain.Ticket;
 import fontys.sem3.individual.backend.domain.User;
 import fontys.sem3.individual.backend.domain.request.BuyTicketRequest;
@@ -13,10 +12,11 @@ import fontys.sem3.individual.backend.persistence.entity.RoleEntity;
 import fontys.sem3.individual.backend.persistence.entity.TicketEntity;
 import fontys.sem3.individual.backend.persistence.entity.UserEntity;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 
@@ -29,7 +29,9 @@ public class TicketServiceImpl implements ITicketService {
     @Override
     public BuyTicketResponse buyTicket(BuyTicketRequest buyTicketRequest) {
         LocalDateTime currentDateTime = LocalDateTime.now();
-        User foundUser = userService.getUser(buyTicketRequest.getUserId()).orElse(null);
+        User foundUser = userService.getUser(buyTicketRequest.getUserId()).orElseThrow(()
+                -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found")) ;
+
         UserEntity foundUserEntity = UserEntity.builder()
                 .id(foundUser.getId())
                 .email(foundUser.getEmail())

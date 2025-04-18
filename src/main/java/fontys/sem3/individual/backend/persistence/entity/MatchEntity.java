@@ -1,7 +1,6 @@
 package fontys.sem3.individual.backend.persistence.entity;
 
-import fontys.sem3.individual.backend.domain.Stadium;
-import fontys.sem3.individual.backend.domain.Team;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,6 +19,8 @@ public class MatchEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    private Long apiId;
     @ManyToOne
     @JoinColumn(name = "home_team_id")
     private TeamEntity homeTeam;

@@ -1,16 +1,11 @@
 package fontys.sem3.individual.backend.controller;
 
 import fontys.sem3.individual.backend.business.IStadiumApiService;
-import fontys.sem3.individual.backend.domain.Stadium;
 import fontys.sem3.individual.backend.domain.request.SearchStadiumRequest;
 import fontys.sem3.individual.backend.domain.response.SearchStadiumResponse;
-import fontys.sem3.individual.backend.domain.response.SearchTeamResponse;
-import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 //@CrossOrigin(origins = "http://localhost:5173")
 @RestController

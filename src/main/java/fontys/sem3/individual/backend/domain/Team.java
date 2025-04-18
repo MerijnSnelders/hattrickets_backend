@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Team {
     private Long id;
+    private Long apiId;
     private String name;
     private String logo;
 }

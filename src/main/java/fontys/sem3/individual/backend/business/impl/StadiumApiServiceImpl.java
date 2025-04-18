@@ -21,8 +21,10 @@ public class StadiumApiServiceImpl implements IStadiumApiService {
     }
 
     private final RestTemplate restTemplate;
-    private final String API_URL = "https://v3.football.api-sports.io/venues";
-    private final String API_KEY = "ba65ba223af07fd1b515fae24da27124";
+    private static final String API_URL = "https://v3.football.api-sports.io/venues";
+    private static final String API_KEY = "ba65ba223af07fd1b515fae24da27124";
+    private static final String IMAGE = "image";
+    private static final String CAPACITY = "capacity";
     @Override
     public SearchStadiumResponse searchStadiums(String search, int page, int size) {
         if (search.length() < 3) {
@@ -68,12 +70,12 @@ public class StadiumApiServiceImpl implements IStadiumApiService {
 
     private Stadium parseStadium(JsonNode venueNode) {
         return Stadium.builder()
-                .id(venueNode.get("id").asLong())
+                .apiId(venueNode.get("id").asLong())
                 .name(venueNode.get("name").asText())
-                .capacity(venueNode.has("capacity") && !venueNode.get("capacity").isNull()
-                        ? venueNode.get("capacity").asLong() : 0L)
-                .image(venueNode.has("image") && !venueNode.get("image").isNull()
-                        ? venueNode.get("image").asText() : "")
+                .capacity(venueNode.has(CAPACITY) && !venueNode.get(CAPACITY).isNull()
+                        ? venueNode.get(CAPACITY).asLong() : 0L)
+                .image(venueNode.has(IMAGE) && !venueNode.get(IMAGE).isNull()
+                        ? venueNode.get(IMAGE).asText() : "")
                 .build();
     }
 }

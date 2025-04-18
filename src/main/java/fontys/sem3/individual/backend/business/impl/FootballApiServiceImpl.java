@@ -22,8 +22,9 @@ import java.util.List;
 @Service
 public class FootballApiServiceImpl implements IFootballApiService {
     private final RestTemplate restTemplate;
-    private final String API_URL = "https://v3.football.api-sports.io/fixtures";
-    private final String API_KEY = "ba65ba223af07fd1b515fae24da27124"; // find more secure spot
+    private static final String API_URL = "https://v3.football.api-sports.io/fixtures";
+    private static final String API_KEY = "ba65ba223af07fd1b515fae24da27124"; // find more secure spot
+    private static final String FIXTURE = "fixture";
 
     public FootballApiServiceImpl(RestTemplate restTemplate) {
         this.restTemplate = restTemplate;
@@ -82,18 +83,18 @@ public class FootballApiServiceImpl implements IFootballApiService {
 
     private Match parseMatch(JsonNode fixture) {
         return Match.builder()
-                .id(fixture.get("fixture").get("id").asLong())
-                .date(parseDate(fixture.get("fixture").get("date").asText()))
+                .apiId(fixture.get(FIXTURE).get("id").asLong())
+                .date(parseDate(fixture.get(FIXTURE).get("date").asText()))
                 .homeTeam(parseTeam(fixture.get("teams").get("home")))
                 .awayTeam(parseTeam(fixture.get("teams").get("away")))
-                .stadium(parseStadium(fixture.get("fixture").get("venue")))
+                .stadium(parseStadium(fixture.get(FIXTURE).get("venue")))
                 .soldTickets(0L) // API does not provide this data, default to 0
                 .build();
     }
 
     private Team parseTeam(JsonNode teamNode) {
         return Team.builder()
-                .id(teamNode.get("id").asLong())
+                .apiId(teamNode.get("id").asLong())
                 .name(teamNode.get("name").asText())
                 .logo(teamNode.get("logo").asText())
                 .build();
@@ -101,7 +102,7 @@ public class FootballApiServiceImpl implements IFootballApiService {
 
     private Stadium parseStadium(JsonNode venueNode) {
         return Stadium.builder()
-                .id(venueNode.get("id").asLong())
+                .apiId(venueNode.get("id").asLong())
                 .name(venueNode.get("name").asText())
                 .capacity(0L) // Capacity not always available, default to 0
                 .image("")

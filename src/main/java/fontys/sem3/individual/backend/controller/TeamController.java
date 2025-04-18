@@ -1,10 +1,7 @@
 package fontys.sem3.individual.backend.controller;
 
 
-import fontys.sem3.individual.backend.business.IStadiumApiService;
 import fontys.sem3.individual.backend.business.ITeamApiService;
-import fontys.sem3.individual.backend.domain.request.SearchStadiumRequest;
-import fontys.sem3.individual.backend.domain.response.SearchStadiumResponse;
 import fontys.sem3.individual.backend.domain.response.SearchTeamResponse;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;

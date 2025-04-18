@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Stadium {
     private Long id;
+    private Long apiId;
     private String name;
     private Long capacity;
     private String image;

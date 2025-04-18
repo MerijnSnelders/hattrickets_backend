@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class Match {
     private Long id;
+    private Long apiId;
     private Team homeTeam;
     private Team awayTeam;
     private Stadium stadium;

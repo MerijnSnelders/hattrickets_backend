@@ -24,8 +24,8 @@ public class TeamApiServiceImpl implements ITeamApiService {
     }
 
     private final RestTemplate restTemplate;
-    private final String API_URL = "https://v3.football.api-sports.io/teams";
-    private final String API_KEY = "ba65ba223af07fd1b515fae24da27124";
+    private static final String API_URL = "https://v3.football.api-sports.io/teams";
+    private static final String API_KEY = "ba65ba223af07fd1b515fae24da27124";
     @Override
     public SearchTeamResponse searchTeams(String search, int page, int size) {
         if (search.length() < 3) {
@@ -72,7 +72,7 @@ public class TeamApiServiceImpl implements ITeamApiService {
     private Team parseTeam(JsonNode teamNode) {
         JsonNode teamData = teamNode.get("team");
         return Team.builder()
-                .id(teamData.get("id").asLong())
+                .apiId(teamData.get("id").asLong())
                 .name(teamData.get("name").asText())
                 .logo(teamData.get("logo").asText())
                 .build();

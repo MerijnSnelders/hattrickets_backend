@@ -2,14 +2,12 @@ package fontys.sem3.individual.backend.controller;
 
 import fontys.sem3.individual.backend.business.IFootballApiService;
 import fontys.sem3.individual.backend.domain.Match;
-import fontys.sem3.individual.backend.domain.Ticket;
 import fontys.sem3.individual.backend.domain.response.MatchResponse;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 
 @RestController
