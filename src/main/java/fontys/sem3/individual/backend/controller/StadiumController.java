@@ -1,6 +1,6 @@
 package fontys.sem3.individual.backend.controller;
 
-import fontys.sem3.individual.backend.business.IStadiumApiService;
+import fontys.sem3.individual.backend.business.IStadiumService;
 import fontys.sem3.individual.backend.domain.request.SearchStadiumRequest;
 import fontys.sem3.individual.backend.domain.response.SearchStadiumResponse;
 import lombok.AllArgsConstructor;
@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/stadiums")
 @AllArgsConstructor
 public class StadiumController {
-    private final IStadiumApiService stadiumApiService;
+    private final IStadiumService stadiumApiService;
 
     @GetMapping("/search")
     public ResponseEntity<SearchStadiumResponse> searchTeams(@RequestParam String searchQuery,

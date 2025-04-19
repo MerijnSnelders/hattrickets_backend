@@ -1,7 +1,5 @@
 package fontys.sem3.individual.backend.persistence.entity;
 
-
-import io.micrometer.core.annotation.Counted;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

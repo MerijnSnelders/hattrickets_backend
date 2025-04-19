@@ -30,7 +30,7 @@ public class TicketServiceImpl implements ITicketService {
     public BuyTicketResponse buyTicket(BuyTicketRequest buyTicketRequest) {
         LocalDateTime currentDateTime = LocalDateTime.now();
         User foundUser = userService.getUser(buyTicketRequest.getUserId()).orElseThrow(()
-                -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found")) ;
+                -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
         UserEntity foundUserEntity = UserEntity.builder()
                 .id(foundUser.getId())
@@ -51,7 +51,7 @@ public class TicketServiceImpl implements ITicketService {
     }
 
     @Override
-    public Optional<Ticket> GetTicket(Long id) {
+    public Optional<Ticket> getTicket(Long id) {
         return ticketRepository.getTicket(id).map(TicketConverter::convertTicket);
     }
 }

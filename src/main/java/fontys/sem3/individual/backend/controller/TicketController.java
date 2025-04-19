@@ -35,7 +35,7 @@ public class TicketController {
     @GetMapping("/{id}")
     public ResponseEntity<Ticket> getTicket(@PathVariable(value = "id") final Long id)
     {
-        Optional<Ticket> optionalTicket = ticketService.GetTicket(id);
+        Optional<Ticket> optionalTicket = ticketService.getTicket(id);
         if (optionalTicket.isEmpty()) {
             return ResponseEntity.notFound().build();
         }

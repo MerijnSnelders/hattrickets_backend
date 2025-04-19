@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class MatchResponse {
     private Long id;
+    private Long apiId;
     private Team homeTeam;
     private Team awayTeam;
     private Stadium stadium;

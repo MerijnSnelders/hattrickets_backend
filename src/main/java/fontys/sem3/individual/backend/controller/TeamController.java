@@ -1,7 +1,7 @@
 package fontys.sem3.individual.backend.controller;
 
 
-import fontys.sem3.individual.backend.business.ITeamApiService;
+import fontys.sem3.individual.backend.business.ITeamService;
 import fontys.sem3.individual.backend.domain.response.SearchTeamResponse;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/teams")
 @AllArgsConstructor
 public class TeamController {
-    private final ITeamApiService teamApiService;
+    private final ITeamService teamApiService;
 
     @GetMapping("/search")
     public ResponseEntity<SearchTeamResponse> searchTeams(@RequestParam String searchQuery,

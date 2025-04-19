@@ -2,7 +2,6 @@ package fontys.sem3.individual.backend.persistence.impl;
 
 import fontys.sem3.individual.backend.persistence.IMatchJpaRepository;
 import fontys.sem3.individual.backend.persistence.IMatchRepository;
-import fontys.sem3.individual.backend.persistence.ITicketJpaRepository;
 import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;

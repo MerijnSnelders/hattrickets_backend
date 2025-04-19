@@ -1,10 +1,14 @@
 package fontys.sem3.individual.backend.business.impl;
 
-import fontys.sem3.individual.backend.business.IStadiumApiService;
+import fontys.sem3.individual.backend.business.IStadiumService;
 import fontys.sem3.individual.backend.domain.Stadium;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fontys.sem3.individual.backend.domain.response.SearchStadiumResponse;
+import fontys.sem3.individual.backend.domain.response.StadiumResponse;
+import fontys.sem3.individual.backend.persistence.IStadiumRepository;
+import fontys.sem3.individual.backend.persistence.entity.StadiumEntity;
+import lombok.AllArgsConstructor;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -14,17 +18,43 @@ import org.springframework.web.client.RestTemplate;
 import java.util.ArrayList;
 import java.util.List;
 
+@AllArgsConstructor
 @Service
-public class StadiumApiServiceImpl implements IStadiumApiService {
-    public StadiumApiServiceImpl(RestTemplate restTemplate) {
-        this.restTemplate = restTemplate;
-    }
-
+public class StadiumServiceImpl implements IStadiumService {
+    private final IStadiumRepository stadiumRepository;
     private final RestTemplate restTemplate;
     private static final String API_URL = "https://v3.football.api-sports.io/venues";
     private static final String API_KEY = "ba65ba223af07fd1b515fae24da27124";
     private static final String IMAGE = "image";
     private static final String CAPACITY = "capacity";
+
+    @Override
+    public StadiumResponse getStadiumById(Long id) {
+        StadiumEntity stadiumEntity = stadiumRepository.getStadiumById(id).orElse(null);
+        if(stadiumEntity == null) {
+            return null;
+        }
+        else{
+            return buildStadiumResponse(stadiumEntity);
+        }
+    }
+
+    @Override
+    public StadiumResponse getStadiumByApiId(Long apiId) {
+        StadiumEntity stadiumEntity = stadiumRepository.getStadiumByApiId(apiId).orElse(null);
+        if (stadiumEntity == null) {
+            return null;
+        }
+        else{
+            return buildStadiumResponse(stadiumEntity);
+        }
+    }
+
+    @Override
+    public void saveStadium(StadiumEntity stadium) {
+        stadiumRepository.saveStadium(stadium);
+    }
+
     @Override
     public SearchStadiumResponse searchStadiums(String search, int page, int size) {
         if (search.length() < 3) {
@@ -76,6 +106,15 @@ public class StadiumApiServiceImpl implements IStadiumApiService {
                         ? venueNode.get(CAPACITY).asLong() : 0L)
                 .image(venueNode.has(IMAGE) && !venueNode.get(IMAGE).isNull()
                         ? venueNode.get(IMAGE).asText() : "")
+                .build();
+    }
+    private StadiumResponse buildStadiumResponse(StadiumEntity stadiumEntity) {
+        return StadiumResponse.builder()
+                .id(stadiumEntity.getId())
+                .apiId(stadiumEntity.getApiId())
+                .name(stadiumEntity.getName())
+                .capacity(stadiumEntity.getCapacity())
+                .image(stadiumEntity.getImage())
                 .build();
     }
 }

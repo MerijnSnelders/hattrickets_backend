@@ -1,6 +1,5 @@
 package fontys.sem3.individual.backend.persistence.impl;
 
-import fontys.sem3.individual.backend.domain.User;
 import fontys.sem3.individual.backend.persistence.IUserRepository;
 import fontys.sem3.individual.backend.persistence.entity.UserEntity;
 import org.springframework.stereotype.Repository;
@@ -11,7 +10,7 @@ import java.util.Optional;
 
 @Repository
 public class FakeUserRepositoryImpl implements IUserRepository {
-    private long NEXT_ID = 1;
+    private long nextId = 1;
     private final List<UserEntity> savedUsers;
 
     public FakeUserRepositoryImpl() {
@@ -21,15 +20,15 @@ public class FakeUserRepositoryImpl implements IUserRepository {
     @Override
     public Optional<UserEntity> findById(Long userId) {
         return this.savedUsers.stream()
-                .filter(UserEntity -> UserEntity.getId().equals(userId))
+                .filter(userEntity -> userEntity.getId().equals(userId))
                 .findFirst();
     }
 
     @Override
     public UserEntity save(UserEntity user) {
         if (user.getId() == null) {
-            user.setId(NEXT_ID);
-            NEXT_ID++;
+            user.setId(nextId);
+            nextId++;
             this.savedUsers.add(user);
         }
         return user;

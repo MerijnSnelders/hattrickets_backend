@@ -8,5 +8,5 @@ import java.util.Optional;
 
 public interface ITicketService {
     BuyTicketResponse buyTicket(BuyTicketRequest buyTicketRequest);
-    Optional<Ticket> GetTicket(Long id);
+    Optional<Ticket> getTicket(Long id);
 }

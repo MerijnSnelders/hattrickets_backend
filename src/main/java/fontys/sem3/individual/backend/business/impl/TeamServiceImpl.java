@@ -2,30 +2,56 @@ package fontys.sem3.individual.backend.business.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fontys.sem3.individual.backend.business.ITeamApiService;
-import fontys.sem3.individual.backend.domain.Stadium;
+import fontys.sem3.individual.backend.business.ITeamService;
 import fontys.sem3.individual.backend.domain.Team;
-import fontys.sem3.individual.backend.domain.response.SearchStadiumResponse;
 import fontys.sem3.individual.backend.domain.response.SearchTeamResponse;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import fontys.sem3.individual.backend.domain.response.TeamResponse;
+import fontys.sem3.individual.backend.persistence.ITeamRepository;
+import fontys.sem3.individual.backend.persistence.entity.TeamEntity;
+import lombok.AllArgsConstructor;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@AllArgsConstructor
 @Service
-public class TeamApiServiceImpl implements ITeamApiService {
-    public TeamApiServiceImpl(RestTemplate restTemplate) {
-        this.restTemplate = restTemplate;
-    }
-
+public class TeamServiceImpl implements ITeamService {
+    private final ITeamRepository teamRepository;
     private final RestTemplate restTemplate;
     private static final String API_URL = "https://v3.football.api-sports.io/teams";
     private static final String API_KEY = "ba65ba223af07fd1b515fae24da27124";
+    private static final String ERROR = "team not found";
+
+    @Override
+    public TeamResponse getTeamById(Long id) {
+        TeamEntity teamEntity = teamRepository.getTeamById(id).orElse(null);
+        if(teamEntity == null) {
+            return null;
+        }
+        else {
+            return buildTeamResponse(teamEntity);
+        }
+    }
+
+    @Override
+    public TeamResponse getTeamByApiId(Long apiId) {
+        TeamEntity teamEntity = teamRepository.getTeamByApiId(apiId).orElse(null);
+        if(teamEntity == null) {
+            return null;
+        }
+        else{
+            return buildTeamResponse(teamEntity);
+        }
+    }
+
+    @Override
+    public void saveTeam(TeamEntity team) {
+        teamRepository.saveTeam(team);
+    }
+
     @Override
     public SearchTeamResponse searchTeams(String search, int page, int size) {
         if (search.length() < 3) {
@@ -75,6 +101,15 @@ public class TeamApiServiceImpl implements ITeamApiService {
                 .apiId(teamData.get("id").asLong())
                 .name(teamData.get("name").asText())
                 .logo(teamData.get("logo").asText())
+                .build();
+    }
+
+    private TeamResponse buildTeamResponse(TeamEntity teamEntity) {
+        return TeamResponse.builder()
+                .id(teamEntity.getId())
+                .apiId(teamEntity.getApiId())
+                .name(teamEntity.getName())
+                .logo(teamEntity.getLogo())
                 .build();
     }
 }
