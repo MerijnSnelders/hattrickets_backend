@@ -7,7 +7,7 @@ import fontys.sem3.individual.backend.domain.Ticket;
 import fontys.sem3.individual.backend.persistence.entity.TicketEntity;
 import lombok.NoArgsConstructor;
 
-@NoArgsConstructor
+@NoArgsConstructor(access = lombok.AccessLevel.PRIVATE)
 final class TicketConverter {
     public static Ticket convertTicket(TicketEntity ticketEntity) {
         return Ticket.builder()

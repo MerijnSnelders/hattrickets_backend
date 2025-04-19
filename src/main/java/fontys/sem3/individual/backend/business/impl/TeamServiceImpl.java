@@ -8,22 +8,28 @@ import fontys.sem3.individual.backend.domain.response.SearchTeamResponse;
 import fontys.sem3.individual.backend.domain.response.TeamResponse;
 import fontys.sem3.individual.backend.persistence.ITeamRepository;
 import fontys.sem3.individual.backend.persistence.entity.TeamEntity;
-import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@AllArgsConstructor
+
 @Service
 public class TeamServiceImpl implements ITeamService {
+    public TeamServiceImpl(ITeamRepository teamRepository, RestTemplate restTemplate) {
+        this.teamRepository = teamRepository;
+        this.restTemplate = restTemplate;
+    }
     private final ITeamRepository teamRepository;
     private final RestTemplate restTemplate;
     private static final String API_URL = "https://v3.football.api-sports.io/teams";
-    private static final String API_KEY = "ba65ba223af07fd1b515fae24da27124";
-    private static final String ERROR = "team not found";
+    @Value("${API_KEY:DEFAULT_KEY}")
+    private String apiKey;
+
 
     @Override
     public TeamResponse getTeamById(Long id) {
@@ -59,7 +65,7 @@ public class TeamServiceImpl implements ITeamService {
         }
 
         HttpHeaders headers = new HttpHeaders();
-        headers.set("x-apisports-key", API_KEY);
+        headers.set("x-apisports-key", apiKey);
         headers.set("x-rapidapi-host", "v3.football.api-sports.io");
         HttpEntity<String> entity = new HttpEntity<>(headers);
 
@@ -83,7 +89,7 @@ public class TeamServiceImpl implements ITeamService {
                 teamsList.add(parseTeam(team));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
         }
         return teamsList;
     }

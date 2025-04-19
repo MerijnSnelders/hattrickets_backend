@@ -8,23 +8,29 @@ import fontys.sem3.individual.backend.domain.response.SearchStadiumResponse;
 import fontys.sem3.individual.backend.domain.response.StadiumResponse;
 import fontys.sem3.individual.backend.persistence.IStadiumRepository;
 import fontys.sem3.individual.backend.persistence.entity.StadiumEntity;
-import lombok.AllArgsConstructor;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
-@AllArgsConstructor
+
 @Service
 public class StadiumServiceImpl implements IStadiumService {
+    public StadiumServiceImpl(IStadiumRepository stadiumRepository, RestTemplate restTemplate) {
+        this.stadiumRepository = stadiumRepository;
+        this.restTemplate = restTemplate;
+    }
+
     private final IStadiumRepository stadiumRepository;
     private final RestTemplate restTemplate;
     private static final String API_URL = "https://v3.football.api-sports.io/venues";
-    private static final String API_KEY = "ba65ba223af07fd1b515fae24da27124";
+    @Value("${API_KEY:DEFAULT_KEY}")
+    private String apiKey;
     private static final String IMAGE = "image";
     private static final String CAPACITY = "capacity";
 
@@ -62,7 +68,7 @@ public class StadiumServiceImpl implements IStadiumService {
         }
 
         HttpHeaders headers = new HttpHeaders();
-        headers.set("x-apisports-key", API_KEY);
+        headers.set("x-apisports-key", apiKey);
         headers.set("x-rapidapi-host", "v3.football.api-sports.io");
         HttpEntity<String> entity = new HttpEntity<>(headers);
 
@@ -86,7 +92,7 @@ public class StadiumServiceImpl implements IStadiumService {
                 stadiums.add(parseStadium(venue));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
         }
         return stadiums;
     }

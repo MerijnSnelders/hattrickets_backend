@@ -14,7 +14,7 @@ import fontys.sem3.individual.backend.persistence.IMatchRepository;
 import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
 import fontys.sem3.individual.backend.persistence.entity.StadiumEntity;
 import fontys.sem3.individual.backend.persistence.entity.TeamEntity;
-import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -26,15 +26,25 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-@AllArgsConstructor
+
 @Service
 public class MatchServiceImpl implements IMatchService {
+    public MatchServiceImpl(IMatchRepository matchRepository,
+                            ITeamService teamService,
+                            IStadiumService stadiumService,
+                            RestTemplate restTemplate) {
+        this.matchRepository = matchRepository;
+        this.teamService = teamService;
+        this.stadiumService = stadiumService;
+        this.restTemplate = restTemplate;
+    }
     private IMatchRepository matchRepository;
     private ITeamService teamService;
     private IStadiumService stadiumService;
     private final RestTemplate restTemplate;
     private static final String API_URL = "https://v3.football.api-sports.io/fixtures";
-    private static final String API_KEY = "ba65ba223af07fd1b515fae24da27124"; // find more secure spot
+    @Value("${API_KEY:DEFAULT_KEY}")
+    private String apiKey;
     private static final String FIXTURE = "fixture";
     private static final String ERROR = "Match not found";
 
@@ -58,7 +68,7 @@ public class MatchServiceImpl implements IMatchService {
     public List<MatchResponse> getUpcomingMatches(int leagueId, int season, int limit) {
         List<MatchResponse> matchResponseList = new ArrayList<>();
         HttpHeaders headers = new HttpHeaders();
-        headers.set("x-apisports-key", API_KEY);
+        headers.set("x-apisports-key", apiKey);
         headers.set("x-rapidapi-host", "v3.football.api-sports.io");
         HttpEntity<String> entity = new HttpEntity<>(headers);
 
@@ -74,14 +84,14 @@ public class MatchServiceImpl implements IMatchService {
                 JsonNode fixture = fixtures.get(i);
                 Optional<MatchEntity> optionalMatch = matchRepository.getMatchByApiId(fixture.get(FIXTURE).get("id").asLong());
                 if(optionalMatch.isEmpty()) {
-                    // can't save cause the team and stadium are not in the db
+                    // made a change on match check if match gets updated correctly
                     MatchEntity match = parseMatch(fixture);
                     // home team
-                    match = checkHomeTeam(match);
+                    checkHomeTeam(match);
                     // away team
-                    match = checkAwayTeam(match);
+                    checkAwayTeam(match);
                     // stadium
-                    match = checkStadium(match);
+                    checkStadium(match);
                     matchRepository.saveMatch(match);
                     matchResponseList.add(buildMatchResponse(match));
                 }

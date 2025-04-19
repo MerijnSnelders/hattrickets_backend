@@ -5,7 +5,7 @@ import fontys.sem3.individual.backend.domain.User;
 import fontys.sem3.individual.backend.persistence.entity.UserEntity;
 import lombok.NoArgsConstructor;
 
-@NoArgsConstructor
+@NoArgsConstructor(access = lombok.AccessLevel.PRIVATE)
 final class UserConverter {
 
     public static User convertUser(UserEntity userEntity) {
