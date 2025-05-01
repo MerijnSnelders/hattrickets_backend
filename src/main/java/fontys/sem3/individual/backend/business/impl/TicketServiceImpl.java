@@ -6,11 +6,13 @@ import fontys.sem3.individual.backend.domain.Ticket;
 import fontys.sem3.individual.backend.domain.User;
 import fontys.sem3.individual.backend.domain.request.BuyTicketRequest;
 import fontys.sem3.individual.backend.domain.response.BuyTicketResponse;
+import fontys.sem3.individual.backend.persistence.IMatchRepository;
 import fontys.sem3.individual.backend.persistence.ITicketRepository;
 import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
 import fontys.sem3.individual.backend.persistence.entity.RoleEntity;
 import fontys.sem3.individual.backend.persistence.entity.TicketEntity;
 import fontys.sem3.individual.backend.persistence.entity.UserEntity;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -26,7 +28,9 @@ public class TicketServiceImpl implements ITicketService {
 
     private ITicketRepository ticketRepository;
     private IUserService userService;
+    private IMatchRepository matchRepository;
     @Override
+    @Transactional
     public BuyTicketResponse buyTicket(BuyTicketRequest buyTicketRequest) {
         LocalDateTime currentDateTime = LocalDateTime.now();
         User foundUser = userService.getUser(buyTicketRequest.getUserId()).orElseThrow(()
@@ -44,7 +48,16 @@ public class TicketServiceImpl implements ITicketService {
                 .price(buyTicketRequest.getPrice())
                 .purchaseDate(currentDateTime)
                 .build();
-        Long ticketId = ticketRepository.buyTicket(ticketEntity);
+        MatchEntity match = matchRepository.findById(ticketEntity.getMatch().getId())
+                .orElseThrow(() -> new IllegalArgumentException("Match not found"));
+
+        Long currentSold = match.getSoldTickets() != null ? match.getSoldTickets() : 0L;
+        match.setSoldTickets(currentSold + 1);
+
+        matchRepository.save(match);
+        ticketEntity.setMatch(match);
+
+        Long ticketId = ticketRepository.save(ticketEntity).getId();
         return BuyTicketResponse.builder()
                 .id(ticketId)
                 .build();
@@ -52,6 +65,6 @@ public class TicketServiceImpl implements ITicketService {
 
     @Override
     public Optional<Ticket> getTicket(Long id) {
-        return ticketRepository.getTicket(id).map(TicketConverter::convertTicket);
+        return ticketRepository.findById(id).map(TicketConverter::convertTicket);
     }
 }

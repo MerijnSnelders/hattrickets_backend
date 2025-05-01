@@ -16,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Logger;
+
 
 
 @Service
@@ -36,7 +36,7 @@ public class StadiumServiceImpl implements IStadiumService {
 
     @Override
     public StadiumResponse getStadiumById(Long id) {
-        StadiumEntity stadiumEntity = stadiumRepository.getStadiumById(id).orElse(null);
+        StadiumEntity stadiumEntity = stadiumRepository.findById(id).orElse(null);
         if(stadiumEntity == null) {
             return null;
         }
@@ -58,7 +58,7 @@ public class StadiumServiceImpl implements IStadiumService {
 
     @Override
     public void saveStadium(StadiumEntity stadium) {
-        stadiumRepository.saveStadium(stadium);
+        stadiumRepository.save(stadium);
     }
 
     @Override

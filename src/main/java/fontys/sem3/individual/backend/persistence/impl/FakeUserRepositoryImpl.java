@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class FakeUserRepositoryImpl implements IUserRepository {
+public class FakeUserRepositoryImpl {//implements IUserRepository {
     private long nextId = 1;
     private final List<UserEntity> savedUsers;
 
@@ -17,14 +17,14 @@ public class FakeUserRepositoryImpl implements IUserRepository {
         this.savedUsers = new ArrayList<>();
     }
 
-    @Override
+   // @Override
     public Optional<UserEntity> findById(Long userId) {
         return this.savedUsers.stream()
                 .filter(userEntity -> userEntity.getId().equals(userId))
                 .findFirst();
     }
 
-    @Override
+    //@Override
     public UserEntity save(UserEntity user) {
         if (user.getId() == null) {
             user.setId(nextId);
@@ -34,7 +34,7 @@ public class FakeUserRepositoryImpl implements IUserRepository {
         return user;
     }
 
-    @Override
+    //@Override
     public void updateUser(UserEntity user) {
         int index =0;
         for (UserEntity userEntity : this.savedUsers) {

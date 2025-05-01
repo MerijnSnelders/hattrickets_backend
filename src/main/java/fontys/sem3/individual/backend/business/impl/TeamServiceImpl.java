@@ -33,7 +33,7 @@ public class TeamServiceImpl implements ITeamService {
 
     @Override
     public TeamResponse getTeamById(Long id) {
-        TeamEntity teamEntity = teamRepository.getTeamById(id).orElse(null);
+        TeamEntity teamEntity = teamRepository.findById(id).orElse(null);
         if(teamEntity == null) {
             return null;
         }
@@ -55,7 +55,7 @@ public class TeamServiceImpl implements ITeamService {
 
     @Override
     public void saveTeam(TeamEntity team) {
-        teamRepository.saveTeam(team);
+        teamRepository.save(team);
     }
 
     @Override

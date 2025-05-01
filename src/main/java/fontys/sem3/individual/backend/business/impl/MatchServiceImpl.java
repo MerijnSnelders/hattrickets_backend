@@ -51,7 +51,7 @@ public class MatchServiceImpl implements IMatchService {
 
     @Override
     public MatchResponse getMatchById(Long id) {
-        MatchEntity foundMatch = matchRepository.getMatch(id).orElseThrow(()
+        MatchEntity foundMatch = matchRepository.findById(id).orElseThrow(()
                 -> new ResponseStatusException(HttpStatus.NOT_FOUND, ERROR));
         return buildMatchResponse(foundMatch);
     }
@@ -92,7 +92,7 @@ public class MatchServiceImpl implements IMatchService {
                     checkAwayTeam(match);
                     // stadium
                     checkStadium(match);
-                    matchRepository.saveMatch(match);
+                    matchRepository.save(match);
                     matchResponseList.add(buildMatchResponse(match));
                 }
                 else{
