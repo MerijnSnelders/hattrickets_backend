@@ -11,6 +11,7 @@ import fontys.sem3.individual.backend.domain.request.SignupRequest;
 import fontys.sem3.individual.backend.domain.request.UpdateUserRequest;
 import fontys.sem3.individual.backend.domain.response.AuthResponse;
 import fontys.sem3.individual.backend.domain.response.CreateUserResponse;
+import fontys.sem3.individual.backend.persistence.entity.UserEntity;
 import fontys.sem3.individual.backend.security.JwtUtil;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -18,6 +19,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -67,14 +70,8 @@ public class UserController {
         }
 
         String jwt = jwtUtil.generateToken(user.getEmail(), user.getRole().toString());
-        ResponseCookie cookie = ResponseCookie.from(TOKEN, jwt)
-                .httpOnly(true)
-                .secure(true) // alleen over HTTPS
-                .path("/") // wordt bij elke request meegestuurd
-                .maxAge(Duration.ofHours(12))
-                .sameSite("Strict") // of "Lax", afhankelijk van je front-backend domeinen
-                .build();
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(new AuthResponse(jwt));
+
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, getCookie(user, jwt).toString()).body(new AuthResponse(jwt));
     }
 
     @PostMapping("/signup")
@@ -117,13 +114,44 @@ public class UserController {
         });
 
         String jwt = jwtUtil.generateToken(user.getEmail(), user.getRole().toString());
-        ResponseCookie cookie = ResponseCookie.from(TOKEN, jwt)
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, getCookie(user, jwt).toString()).body(new AuthResponse(jwt));
+      //  return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, getCookie(user, jwt).toString()).body(new AuthResponse(jwt));
+    }
+    @GetMapping("/isLoggedIn")
+    public ResponseEntity<Long> isLoggedIn() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated() &&
+                !"anonymousUser".equals(authentication.getPrincipal())) {
+            Long id = userService.getUserByEmail(authentication.getName()).get().getId();
+            return ResponseEntity.ok().body(id);
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout() {
+        ResponseCookie deleteCookie = ResponseCookie.from("token", "")
                 .httpOnly(true)
-                .secure(true) // alleen over HTTPS
+                .secure(false)
+                .path("/")
+                .maxAge(0)
+                .sameSite("Strict")
+                .build();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, deleteCookie.toString())
+                .build();
+    }
+
+
+    private ResponseCookie getCookie(User user, String jwt){
+        return ResponseCookie.from(TOKEN, jwt)
+                .httpOnly(true)
+                .secure(false) // alleen over HTTPS
                 .path("/") // wordt bij elke request meegestuurd
                 .maxAge(Duration.ofHours(12))
-                .sameSite("Lax") // of "Lax", afhankelijk van je front-backend domeinen
+                .sameSite("Strict") // of "Lax", afhankelijk van je front-backend domeinen
                 .build();
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(new AuthResponse(jwt));
     }
+
 }

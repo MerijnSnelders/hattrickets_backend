@@ -48,8 +48,6 @@ public class JwtRequestFilter extends OncePerRequestFilter {
                                     List.of(new SimpleGrantedAuthority("ROLE_"+ user.getRole().toString().toUpperCase()))
                             );
                     SecurityContextHolder.getContext().setAuthentication(authToken);
-                    System.out.println("User authenticated: " + userEmail);
-                    System.out.println("Authorities: " + authToken.getAuthorities());
                 }
             }
         }

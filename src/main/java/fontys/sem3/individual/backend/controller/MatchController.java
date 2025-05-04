@@ -10,7 +10,7 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("api/user/matches")
+@RequestMapping("api/auth/matches")
 @AllArgsConstructor
 public class MatchController {
 
