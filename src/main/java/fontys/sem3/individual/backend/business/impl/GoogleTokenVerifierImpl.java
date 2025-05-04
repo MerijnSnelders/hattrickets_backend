@@ -7,6 +7,8 @@ import com.google.api.client.json.gson.GsonFactory;
 import fontys.sem3.individual.backend.business.IGoogleTokenVerifier;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.security.GeneralSecurityException;
 import java.util.Collections;
 
 @Service
@@ -14,7 +16,7 @@ public class GoogleTokenVerifierImpl implements IGoogleTokenVerifier {
 
     private final GoogleIdTokenVerifier verifier;
 
-    public GoogleTokenVerifierImpl() throws Exception {
+    public GoogleTokenVerifierImpl() throws GeneralSecurityException, IOException {
         this.verifier = new GoogleIdTokenVerifier.Builder(
                 GoogleNetHttpTransport.newTrustedTransport(),
                 GsonFactory.getDefaultInstance())
@@ -28,7 +30,7 @@ public class GoogleTokenVerifierImpl implements IGoogleTokenVerifier {
             GoogleIdToken idToken = verifier.verify(idTokenString);
             return (idToken != null) ? idToken.getPayload() : null;
         } catch (Exception e) {
-            return null;
+            return new GoogleIdToken.Payload();
         }
     }
 }

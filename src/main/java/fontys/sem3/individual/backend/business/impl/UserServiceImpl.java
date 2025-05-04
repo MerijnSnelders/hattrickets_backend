@@ -50,7 +50,6 @@ public class UserServiceImpl implements IUserService {
         if (request.getRole() != null) {
             user.setRole(RoleEntity.valueOf(request.getRole().toString()));
         }
-        //userRepository.updateUser(user);
     }
 
     @Override

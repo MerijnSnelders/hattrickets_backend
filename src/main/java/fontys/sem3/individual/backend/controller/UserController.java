@@ -11,7 +11,6 @@ import fontys.sem3.individual.backend.domain.request.SignupRequest;
 import fontys.sem3.individual.backend.domain.request.UpdateUserRequest;
 import fontys.sem3.individual.backend.domain.response.AuthResponse;
 import fontys.sem3.individual.backend.domain.response.CreateUserResponse;
-import fontys.sem3.individual.backend.persistence.entity.UserEntity;
 import fontys.sem3.individual.backend.security.JwtUtil;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -71,7 +70,7 @@ public class UserController {
 
         String jwt = jwtUtil.generateToken(user.getEmail(), user.getRole().toString());
 
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, getCookie(user, jwt).toString()).body(new AuthResponse(jwt));
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, getCookie(jwt).toString()).body(new AuthResponse(jwt));
     }
 
     @PostMapping("/signup")
@@ -99,7 +98,7 @@ public class UserController {
         String token = body.get(TOKEN);
         GoogleIdToken.Payload payload = tokenVerifier.verify(token);
 
-        if (payload == null) {
+        if (payload.getEmail() == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
@@ -114,23 +113,30 @@ public class UserController {
         });
 
         String jwt = jwtUtil.generateToken(user.getEmail(), user.getRole().toString());
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, getCookie(user, jwt).toString()).body(new AuthResponse(jwt));
-      //  return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, getCookie(user, jwt).toString()).body(new AuthResponse(jwt));
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, getCookie(jwt).toString()).body(new AuthResponse(jwt));
     }
     @GetMapping("/isLoggedIn")
     public ResponseEntity<Long> isLoggedIn() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated() &&
                 !"anonymousUser".equals(authentication.getPrincipal())) {
-            Long id = userService.getUserByEmail(authentication.getName()).get().getId();
-            return ResponseEntity.ok().body(id);
+
+            Optional<User> currentUser = userService.getUserByEmail(authentication.getName());
+            if(currentUser.isPresent()){
+                Long id = currentUser.get().getId();
+                return ResponseEntity.ok().body(id);
+            }
+            else {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            }
+
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logout() {
-        ResponseCookie deleteCookie = ResponseCookie.from("token", "")
+        ResponseCookie deleteCookie = ResponseCookie.from(TOKEN, "")
                 .httpOnly(true)
                 .secure(false)
                 .path("/")
@@ -144,7 +150,7 @@ public class UserController {
     }
 
 
-    private ResponseCookie getCookie(User user, String jwt){
+    private ResponseCookie getCookie(String jwt){
         return ResponseCookie.from(TOKEN, jwt)
                 .httpOnly(true)
                 .secure(false) // alleen over HTTPS
