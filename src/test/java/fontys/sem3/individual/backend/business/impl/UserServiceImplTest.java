@@ -125,7 +125,6 @@ class UserServiceImplTest {
         assertThat(updatedUser.get().getRole()).isEqualTo(RoleEntity.ADMIN);
         assertThat(updatedUser.get().getPassword()).isEqualTo("oldPassword"); // Ensure password isn't changed
         verify(userRepository, times(2)).findById(1L);
-       // verify(userRepository, times(1)).updateUser(any(UserEntity.class));
     }
 
     @Test
@@ -144,6 +143,38 @@ class UserServiceImplTest {
         );
         verify(userRepository, times(1)).findById(99L);
         verify(userRepository, never()).save(any());
+    }
+    @Test
+    void getUserByEmail_ShouldReturnUser_WhenUserExist(){
+        // Arrange
+        UserEntity mockUser = UserEntity.builder()
+                .id(1L)
+                .email("test@example.com")
+                .password("securePassword")
+                .role(RoleEntity.USER)
+                .build();
+        when(userRepository.getUserByEmail("test@example.com")).thenReturn(Optional.of(mockUser));
+
+        // Act
+        Optional<User> user = userService.getUserByEmail("test@example.com");
+
+        // Assert
+        verify(userRepository, times(1)).getUserByEmail("test@example.com");
+        assertTrue(user.isPresent());
+        assertEquals(1L, user.get().getId());
+        assertEquals("test@example.com", user.get().getEmail());
+    }
+    @Test
+    void getUserByEmail_ShouldReturnEmpty_WhenUserDoesntExist(){
+
+        when(userRepository.getUserByEmail("test@example.com")).thenReturn(Optional.empty());
+
+        // Act
+        Optional<User> user = userService.getUserByEmail("test@example.com");
+
+        // Assert
+        verify(userRepository, times(1)).getUserByEmail("test@example.com");
+        assertFalse(user.isPresent());
     }
 
 }

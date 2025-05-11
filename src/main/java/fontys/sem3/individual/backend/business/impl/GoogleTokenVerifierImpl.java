@@ -23,6 +23,9 @@ public class GoogleTokenVerifierImpl implements IGoogleTokenVerifier {
                 .setAudience(Collections.singletonList("470943653508-sb09ekl3nkmhsham3clnk50anv7fs6cn.apps.googleusercontent.com"))
                 .build();
     }
+    public GoogleTokenVerifierImpl(GoogleIdTokenVerifier verifier) {
+        this.verifier = verifier;
+    }
 
     @Override
     public GoogleIdToken.Payload verify(String idTokenString) {
