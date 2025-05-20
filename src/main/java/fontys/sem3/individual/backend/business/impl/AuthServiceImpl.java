@@ -87,7 +87,7 @@ public class AuthServiceImpl implements IAuthService {
     public String logout() {
         ResponseCookie deleteCookie = ResponseCookie.from(TOKEN, "")
                 .httpOnly(true)
-                .secure(false)
+                .secure(true)
                 .path("/")
                 .maxAge(0)
                 .sameSite("Strict")

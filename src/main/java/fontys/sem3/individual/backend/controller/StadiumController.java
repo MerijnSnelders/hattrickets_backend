@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/stadiums")
 @AllArgsConstructor
 public class StadiumController {
-    private final IStadiumService stadiumApiService;
+    private final IStadiumService stadiumService;
 
     @GetMapping("/search")
     public ResponseEntity<SearchStadiumResponse> searchTeams(@RequestParam String searchQuery,
@@ -20,6 +20,6 @@ public class StadiumController {
                                                              @RequestParam int size) {
         SearchStadiumRequest searchStadiumRequest = new SearchStadiumRequest(searchQuery, page, size);
 
-        return ResponseEntity.ok(stadiumApiService.searchStadiums(searchStadiumRequest.getSearchQuery(), searchStadiumRequest.getPage(), searchStadiumRequest.getSize()));
+        return ResponseEntity.ok(stadiumService.searchStadiums(searchStadiumRequest.getSearchQuery(), searchStadiumRequest.getPage(), searchStadiumRequest.getSize()));
     }
 }

@@ -15,7 +15,8 @@ The content is organized as follows:
 1. This summary section
 2. Repository information
 3. Directory structure
-4. Repository files, each consisting of:
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
   - File path as an attribute
   - Full contents of the file
 </file_format>
@@ -38,10 +39,6 @@ The content is organized as follows:
 - Files are sorted by Git change count (files with more changes are at the bottom)
 </notes>
 
-<additional_info>
-
-</additional_info>
-
 </file_summary>
 
 <directory_structure>
@@ -57,34 +54,44 @@ README.md
 settings.gradle
 src/main/java/fontys/sem3/individual/backend/AppConfig.java
 src/main/java/fontys/sem3/individual/backend/BackendApplication.java
-src/main/java/fontys/sem3/individual/backend/business/IFootballApiService.java
-src/main/java/fontys/sem3/individual/backend/business/impl/FootballApiServiceImpl.java
-src/main/java/fontys/sem3/individual/backend/business/impl/StadiumApiServiceImpl.java
-src/main/java/fontys/sem3/individual/backend/business/impl/TeamApiServiceImpl.java
+src/main/java/fontys/sem3/individual/backend/business/IAuthService.java
+src/main/java/fontys/sem3/individual/backend/business/IGoogleTokenVerifier.java
+src/main/java/fontys/sem3/individual/backend/business/IMatchService.java
+src/main/java/fontys/sem3/individual/backend/business/impl/AuthServiceImpl.java
+src/main/java/fontys/sem3/individual/backend/business/impl/GoogleTokenVerifierImpl.java
+src/main/java/fontys/sem3/individual/backend/business/impl/MatchServiceImpl.java
+src/main/java/fontys/sem3/individual/backend/business/impl/StadiumServiceImpl.java
+src/main/java/fontys/sem3/individual/backend/business/impl/TeamServiceImpl.java
 src/main/java/fontys/sem3/individual/backend/business/impl/TicketConverter.java
 src/main/java/fontys/sem3/individual/backend/business/impl/TicketServiceImpl.java
 src/main/java/fontys/sem3/individual/backend/business/impl/UserConverter.java
 src/main/java/fontys/sem3/individual/backend/business/impl/UserServiceImpl.java
-src/main/java/fontys/sem3/individual/backend/business/IStadiumApiService.java
-src/main/java/fontys/sem3/individual/backend/business/ITeamApiService.java
+src/main/java/fontys/sem3/individual/backend/business/IStadiumService.java
+src/main/java/fontys/sem3/individual/backend/business/ITeamService.java
 src/main/java/fontys/sem3/individual/backend/business/ITicketService.java
 src/main/java/fontys/sem3/individual/backend/business/IUserService.java
 src/main/java/fontys/sem3/individual/backend/config/CorsConfig.java
+src/main/java/fontys/sem3/individual/backend/config/SecurityConfig.java
 src/main/java/fontys/sem3/individual/backend/controller/MatchController.java
 src/main/java/fontys/sem3/individual/backend/controller/StadiumController.java
 src/main/java/fontys/sem3/individual/backend/controller/TeamController.java
 src/main/java/fontys/sem3/individual/backend/controller/TicketController.java
 src/main/java/fontys/sem3/individual/backend/controller/UserController.java
 src/main/java/fontys/sem3/individual/backend/domain/Match.java
+src/main/java/fontys/sem3/individual/backend/domain/request/AuthRequest.java
 src/main/java/fontys/sem3/individual/backend/domain/request/BuyTicketRequest.java
 src/main/java/fontys/sem3/individual/backend/domain/request/CreateUserRequest.java
 src/main/java/fontys/sem3/individual/backend/domain/request/SearchStadiumRequest.java
+src/main/java/fontys/sem3/individual/backend/domain/request/SignupRequest.java
 src/main/java/fontys/sem3/individual/backend/domain/request/UpdateUserRequest.java
+src/main/java/fontys/sem3/individual/backend/domain/response/AuthResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/response/BuyTicketResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/response/CreateUserResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/response/MatchResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/response/SearchStadiumResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/response/SearchTeamResponse.java
+src/main/java/fontys/sem3/individual/backend/domain/response/StadiumResponse.java
+src/main/java/fontys/sem3/individual/backend/domain/response/TeamResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/Role.java
 src/main/java/fontys/sem3/individual/backend/domain/Stadium.java
 src/main/java/fontys/sem3/individual/backend/domain/Team.java
@@ -96,64 +103,31 @@ src/main/java/fontys/sem3/individual/backend/persistence/entity/StadiumEntity.ja
 src/main/java/fontys/sem3/individual/backend/persistence/entity/TeamEntity.java
 src/main/java/fontys/sem3/individual/backend/persistence/entity/TicketEntity.java
 src/main/java/fontys/sem3/individual/backend/persistence/entity/UserEntity.java
+src/main/java/fontys/sem3/individual/backend/persistence/IMatchRepository.java
 src/main/java/fontys/sem3/individual/backend/persistence/impl/FakeTicketRepositoryImpl.java
-src/main/java/fontys/sem3/individual/backend/persistence/impl/FakeUserRepositoryImpl.java
+src/main/java/fontys/sem3/individual/backend/persistence/IStadiumRepository.java
+src/main/java/fontys/sem3/individual/backend/persistence/ITeamRepository.java
 src/main/java/fontys/sem3/individual/backend/persistence/ITicketRepository.java
 src/main/java/fontys/sem3/individual/backend/persistence/IUserRepository.java
+src/main/java/fontys/sem3/individual/backend/security/JwtRequestFilter.java
+src/main/java/fontys/sem3/individual/backend/security/JwtUtil.java
+src/main/resources/application-test.properties
 src/main/resources/application.properties
 src/main/resources/db/migration/V1__init.sql
+src/main/resources/db/migration/V2__updated.sql
+src/main/resources/db/migration/V3__.sql
 src/test/java/fontys/sem3/individual/backend/BackendApplicationTests.java
+src/test/java/fontys/sem3/individual/backend/business/impl/AuthServiceImplTest.java
+src/test/java/fontys/sem3/individual/backend/business/impl/GoogleTokenVerifierImplTest.java
+src/test/java/fontys/sem3/individual/backend/business/impl/MatchServiceImplTest.java
+src/test/java/fontys/sem3/individual/backend/business/impl/StadiumServiceImplTest.java
+src/test/java/fontys/sem3/individual/backend/business/impl/TeamServiceImplTest.java
+src/test/java/fontys/sem3/individual/backend/business/impl/TicketServiceImplTest.java
 src/test/java/fontys/sem3/individual/backend/business/impl/UserServiceImplTest.java
 </directory_structure>
 
 <files>
 This section contains the contents of the repository's files.
-
-<file path="src/main/resources/db/migration/V1__init.sql">
-CREATE TABLE User (
-                      id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                      email VARCHAR(255) NOT NULL UNIQUE,
-                      password VARCHAR(255) NOT NULL,
-                      role ENUM('USER', 'ADMIN') NOT NULL
-);
-
-CREATE TABLE Stadium (
-                         id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                         name VARCHAR(255) NOT NULL,
-                         capacity BIGINT,
-                         image VARCHAR(1000)
-);
-
-CREATE TABLE Team (
-                      id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                      name VARCHAR(255) NOT NULL,
-                      logo VARCHAR(1000)
-);
-
-CREATE TABLE Match (
-                       id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                       home_team_id BIGINT NOT NULL,
-                       away_team_id BIGINT NOT NULL,
-                       stadium_id BIGINT NOT NULL,
-                       sold_tickets BIGINT,
-                       date DATETIME NOT NULL,
-
-                       CONSTRAINT fk_match_home_team FOREIGN KEY (home_team_id) REFERENCES team(id),
-                       CONSTRAINT fk_match_away_team FOREIGN KEY (away_team_id) REFERENCES team(id),
-                       CONSTRAINT fk_match_stadium FOREIGN KEY (stadium_id) REFERENCES stadium(id)
-);
-
-CREATE TABLE Ticket (
-                        id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                        user_id BIGINT NOT NULL,
-                        match_id BIGINT NOT NULL,
-                        price DECIMAL(10,2) NOT NULL,
-                        purchase_date DATETIME NOT NULL,
-
-                        CONSTRAINT fk_ticket_user FOREIGN KEY (user_id) REFERENCES user(id),
-                        CONSTRAINT fk_ticket_match FOREIGN KEY (match_id) REFERENCES match(id)
-);
-</file>
 
 <file path=".gitattributes">
 /gradlew text eol=lf
@@ -199,55 +173,6 @@ out/
 
 ### VS Code ###
 .vscode/
-</file>
-
-<file path="build.gradle">
-plugins {
-	id 'java'
-	id 'org.springframework.boot' version '3.4.2'
-	id 'io.spring.dependency-management' version '1.1.7'
-}
-
-group = 'fontys.sem3.individual'
-version = '0.0.1-SNAPSHOT'
-
-java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
-	}
-}
-
-configurations {
-	compileOnly {
-		extendsFrom annotationProcessor
-	}
-}
-
-repositories {
-	mavenCentral()
-}
-
-dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-actuator'
-	implementation 'org.springframework.boot:spring-boot-starter-validation'
-	implementation 'org.springframework.boot:spring-boot-starter-web'
-	implementation 'org.springframework.data:spring-data-jpa:3.4.3'
-	compileOnly 'org.projectlombok:lombok'
-	annotationProcessor 'org.projectlombok:lombok'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-	implementation 'com.mysql:mysql-connector-j:8.4.0'
-	implementation 'org.flywaydb:flyway-core:9.22.3'
-	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-	implementation 'org.springframework.boot:spring-boot-starter-web'
-	implementation 'mysql:mysql-connector-java:8.0.33'
-	implementation 'jakarta.persistence:jakarta.persistence-api:3.1.0'
-	implementation 'org.hibernate.orm:hibernate-core:6.3.1.Final'
-}
-
-tasks.named('test') {
-	useJUnitPlatform()
-}
 </file>
 
 <file path="Dockerfile">
@@ -726,6 +651,852 @@ public RestTemplate restTemplate() {
 return new RestTemplate();
 </file>
 
+<file path="src/main/java/fontys/sem3/individual/backend/business/IAuthService.java">
+public interface IAuthService {
+String login(AuthRequest request);
+String googleLogin(String token);
+String signup(SignupRequest request);
+String logout();
+ResponseCookie getCookie(String jwt);
+Long isLoggedIn();
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/business/IGoogleTokenVerifier.java">
+public interface IGoogleTokenVerifier {
+GoogleIdToken.Payload verify(String idTokenString);
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/business/IMatchService.java">
+public interface IMatchService {
+MatchResponse getMatchById(Long id);
+MatchResponse getMatchByApiId(Long apiId);
+List<MatchResponse> getUpcomingMatches(int leagueId, int season, int limit);
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/business/IStadiumService.java">
+public interface IStadiumService {
+StadiumResponse getStadiumById(Long id);
+StadiumResponse getStadiumByApiId(Long apiId);
+void saveStadium(StadiumEntity stadium);
+SearchStadiumResponse searchStadiums(String search, int page, int size);
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/business/ITeamService.java">
+public interface ITeamService {
+TeamResponse getTeamById(Long id);
+TeamResponse getTeamByApiId(Long apiId);
+void saveTeam(TeamEntity team);
+SearchTeamResponse searchTeams(String search, int page, int size);
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/request/AuthRequest.java">
+public class AuthRequest {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/request/BuyTicketRequest.java">
+public class BuyTicketRequest {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/request/CreateUserRequest.java">
+public class CreateUserRequest {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/request/SearchStadiumRequest.java">
+public class SearchStadiumRequest {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/request/SignupRequest.java">
+public class SignupRequest {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/response/AuthResponse.java">
+public class AuthResponse {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/response/BuyTicketResponse.java">
+public class BuyTicketResponse {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/response/CreateUserResponse.java">
+public class CreateUserResponse {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/response/SearchStadiumResponse.java">
+public class SearchStadiumResponse {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/response/SearchTeamResponse.java">
+public class SearchTeamResponse {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/response/StadiumResponse.java">
+public class StadiumResponse {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/response/TeamResponse.java">
+public class TeamResponse {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/Role.java">
+
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/User.java">
+public class User {
+</file>
+
+<file path="src/main/resources/application-test.properties">
+spring.datasource.url=jdbc:h2:mem:testdb
+spring.datasource.username=root
+spring.datasource.password
+spring.datasource.driver-class-name=org.h2.Driver
+spring.jpa.hibernate.ddl-auto=create-drop
+spring.flyway.enabled=false
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+logging.level.org.hibernate.SQL=DEBUG
+logging.level.org.hibernate.type.descriptor.sql.BasicBinder=TRACE
+</file>
+
+<file path="src/main/resources/db/migration/V1__init.sql">
+CREATE TABLE `User` (
+                        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                        email VARCHAR(255) NOT NULL UNIQUE,
+                        password VARCHAR(255) NOT NULL,
+                        role ENUM('USER', 'ADMIN') NOT NULL
+);
+
+CREATE TABLE `Stadium` (
+                           id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                           name VARCHAR(255) NOT NULL,
+                           capacity BIGINT,
+                           image VARCHAR(1000)
+);
+
+CREATE TABLE `Team` (
+                        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                        name VARCHAR(255) NOT NULL,
+                        logo VARCHAR(1000)
+);
+
+CREATE TABLE `Match` (
+                         id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                         home_team_id BIGINT NOT NULL,
+                         away_team_id BIGINT NOT NULL,
+                         stadium_id BIGINT NOT NULL,
+                         sold_tickets BIGINT,
+                         date DATETIME NOT NULL,
+                         CONSTRAINT fk_match_home_team FOREIGN KEY (home_team_id) REFERENCES `Team`(id),
+                         CONSTRAINT fk_match_away_team FOREIGN KEY (away_team_id) REFERENCES `Team`(id),
+                         CONSTRAINT fk_match_stadium FOREIGN KEY (stadium_id) REFERENCES `Stadium`(id)
+);
+
+CREATE TABLE `Ticket` (
+                          id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                          user_id BIGINT NOT NULL,
+                          match_id BIGINT NOT NULL,
+                          price DECIMAL(10,2) NOT NULL,
+                          purchase_date DATETIME NOT NULL,
+                          CONSTRAINT fk_ticket_user FOREIGN KEY (user_id) REFERENCES `User`(id),
+                          CONSTRAINT fk_ticket_match FOREIGN KEY (match_id) REFERENCES `Match`(id)
+);
+</file>
+
+<file path="src/main/resources/db/migration/V2__updated.sql">
+ALTER TABLE hattrickets.`Match`
+    ADD api_id BIGINT NULL;
+
+ALTER TABLE hattrickets.Stadium
+    ADD api_id BIGINT NULL;
+
+ALTER TABLE hattrickets.Team
+    ADD api_id BIGINT NULL;
+
+ALTER TABLE hattrickets.`Match`
+    MODIFY away_team_id BIGINT NULL;
+
+ALTER TABLE hattrickets.`Match`
+    MODIFY date datetime NULL;
+
+ALTER TABLE hattrickets.User
+    MODIFY email VARCHAR(255) NULL;
+
+ALTER TABLE hattrickets.`Match`
+    MODIFY home_team_id BIGINT NULL;
+
+ALTER TABLE hattrickets.Stadium
+    MODIFY image VARCHAR(255);
+
+ALTER TABLE hattrickets.Team
+    MODIFY logo VARCHAR(255);
+
+ALTER TABLE hattrickets.Ticket
+    MODIFY match_id BIGINT NULL;
+
+ALTER TABLE hattrickets.Stadium
+    MODIFY name VARCHAR(255) NULL;
+
+ALTER TABLE hattrickets.Team
+    MODIFY name VARCHAR(255) NULL;
+
+ALTER TABLE hattrickets.User
+    MODIFY password VARCHAR(255) NULL;
+
+ALTER TABLE hattrickets.Ticket
+    MODIFY price DECIMAL;
+
+ALTER TABLE hattrickets.Ticket
+    MODIFY price DECIMAL NULL;
+
+ALTER TABLE hattrickets.User
+    DROP COLUMN `role`;
+
+ALTER TABLE hattrickets.User
+    ADD `role` SMALLINT NULL;
+
+ALTER TABLE hattrickets.User
+    MODIFY `role` SMALLINT NULL;
+
+ALTER TABLE hattrickets.`Match`
+    MODIFY stadium_id BIGINT NULL;
+
+ALTER TABLE hattrickets.Ticket
+    MODIFY user_id BIGINT NULL;
+</file>
+
+<file path="src/main/resources/db/migration/V3__.sql">
+ALTER TABLE hattrickets.User
+    DROP COLUMN `role`;
+
+ALTER TABLE hattrickets.User
+    ADD `role` VARCHAR(255) NOT NULL;
+
+ALTER TABLE hattrickets.User
+    MODIFY `role` VARCHAR(255) NOT NULL;
+</file>
+
+<file path="src/test/java/fontys/sem3/individual/backend/business/impl/AuthServiceImplTest.java">
+class AuthServiceImplTest {
+⋮----
+void login_ShouldReturnToken_WhenCorrectPasswordAndUserExists() {
+// Arrange
+AuthRequest request = new AuthRequest("test@example.com", "password");
+User user = new User(1L, "test@example.com", "encodedPassword", Role.USER);
+⋮----
+when(userService.getUserByEmail("test@example.com")).thenReturn(Optional.of(user));
+when(passwordEncoder.matches("password", "encodedPassword")).thenReturn(true);
+when(jwtUtil.generateToken("test@example.com", "USER")).thenReturn("jwt-token");
+⋮----
+// Act
+String result = authService.login(request);
+⋮----
+// Assert
+assertEquals("jwt-token", result);
+⋮----
+void login_ShouldReturnNull_WhenWrongPassword() {
+⋮----
+AuthRequest request = new AuthRequest("test@example.com", "wrongPassword");
+⋮----
+when(passwordEncoder.matches("wrongPassword", "encodedPassword")).thenReturn(false);
+⋮----
+assertNull(result);
+⋮----
+void login_ShouldThrowUsernameNotFoundException_WhenUserNotFound() {
+⋮----
+AuthRequest request = new AuthRequest("notfound@example.com", "password");
+⋮----
+when(userService.getUserByEmail("notfound@example.com")).thenReturn(Optional.empty());
+⋮----
+// Act & Arrange
+assertThrows(UsernameNotFoundException.class, () -> authService.login(request));
+⋮----
+void googleLogin_ShouldReturnToken_WhenUserExists() {
+⋮----
+payload.setEmail("google@example.com");
+⋮----
+User user = new User(1L, "google@example.com", null, Role.USER);
+⋮----
+when(googleTokenVerifier.verify("valid-token")).thenReturn(payload);
+when(userService.getUserByEmail("google@example.com")).thenReturn(Optional.of(user));
+when(jwtUtil.generateToken("google@example.com", "USER")).thenReturn("jwt-token");
+⋮----
+String result = authService.googleLogin("valid-token");
+⋮----
+void googleLogin_ShouldCreateUserAndReturnToke_WhenUserDoesNotExist() {
+⋮----
+payload.setEmail("newuser@example.com");
+⋮----
+when(userService.getUserByEmail("newuser@example.com")).thenReturn(Optional.empty())
+.thenReturn(Optional.of(new User(1L, "newuser@example.com", null, Role.USER)));
+when(jwtUtil.generateToken("newuser@example.com", "USER")).thenReturn("jwt-token");
+⋮----
+verify(userService, times(1)).createUser(any());
+⋮----
+void googleLogin_ShouldReturnNull_WhenEmailIsNull() {
+⋮----
+when(googleTokenVerifier.verify("invalid")).thenReturn(payload);
+⋮----
+String result = authService.googleLogin("invalid");
+⋮----
+void signup_ShouldCreateUserAndReturnToken_WhenUserDoesNotExist() {
+⋮----
+SignupRequest request = new SignupRequest("signup@example.com", "password", Role.USER);
+User user = new User(1L, "signup@example.com", "encodedPassword", Role.USER);
+⋮----
+when(passwordEncoder.matches(anyString(), anyString())).thenReturn(true);
+when(userService.getUserByEmail("signup@example.com")).thenReturn(Optional.empty()).thenReturn(Optional.of(user));
+when(jwtUtil.generateToken("signup@example.com", "USER")).thenReturn("jwt-token");
+⋮----
+String token = authService.signup(request);
+⋮----
+assertEquals("jwt-token", token);
+⋮----
+void signup_ShouldReturnNull_WhenUserExists() {
+⋮----
+SignupRequest request = new SignupRequest("existing@example.com", "pass", Role.USER);
+⋮----
+when(userService.getUserByEmail("existing@example.com")).thenReturn(Optional.of(new User()));
+⋮----
+// Axt
+⋮----
+assertNull(token);
+⋮----
+void logout_ShouldReturnCookieWithEmptyToken_WhenUserIsLoggedOut() {
+⋮----
+String cookie = authService.logout();
+⋮----
+assertTrue(cookie.contains("Max-Age=0"));
+assertTrue(cookie.contains("token="));
+⋮----
+void getCookie_ShouldReturnCookieWithToken_WhenThereIsAToken() {
+⋮----
+ResponseCookie cookie = authService.getCookie(jwt);
+⋮----
+// Asset
+assertEquals("token", cookie.getName());
+assertEquals(jwt, cookie.getValue());
+⋮----
+void isLoggedIn_ShouldReturnId_WhenUserIsLoggedIn() {
+⋮----
+User user = new User(42L, "auth@example.com", null, Role.USER);
+Authentication auth = mock(Authentication.class);
+⋮----
+SecurityContextHolder.getContext().setAuthentication(auth);
+⋮----
+when(auth.isAuthenticated()).thenReturn(true);
+when(auth.getPrincipal()).thenReturn("auth@example.com");
+when(auth.getName()).thenReturn("auth@example.com");
+when(userService.getUserByEmail("auth@example.com")).thenReturn(Optional.of(user));
+⋮----
+Long id = authService.isLoggedIn();
+⋮----
+assertEquals(42L, id);
+⋮----
+void isLoggedIn_ShouldReturnNull_WhenUserIsNotLoggedIn() {
+⋮----
+when(auth.getPrincipal()).thenReturn("anonymousUser");
+⋮----
+assertNull(id);
+⋮----
+void isLoggedIn_ShouldReturnNull_WhenUserIsNotPresent(){
+⋮----
+when(userService.getUserByEmail("auth@example.com")).thenReturn(Optional.empty());
+</file>
+
+<file path="src/test/java/fontys/sem3/individual/backend/business/impl/GoogleTokenVerifierImplTest.java">
+class GoogleTokenVerifierImplTest {
+⋮----
+void setUp() {
+mockVerifier = mock(GoogleIdTokenVerifier.class);
+googleTokenVerifier = new GoogleTokenVerifierImpl(mockVerifier);
+⋮----
+void verify_ShouldReturnPayload_WhenTokenIsValid() throws Exception {
+// Arrange
+⋮----
+GoogleIdToken mockIdToken = mock(GoogleIdToken.class);
+when(mockVerifier.verify(validToken)).thenReturn(mockIdToken);
+when(mockIdToken.getPayload()).thenReturn(mockPayload);
+⋮----
+// Act
+GoogleIdToken.Payload result = googleTokenVerifier.verify(validToken);
+⋮----
+// Assert
+assertThat(result).isEqualTo(mockPayload);
+⋮----
+void verify_ShouldReturnNull_WhenTokenIsInvalid() throws Exception {
+⋮----
+when(mockVerifier.verify(invalidToken)).thenReturn(null);
+⋮----
+GoogleIdToken.Payload result = googleTokenVerifier.verify(invalidToken);
+⋮----
+assertThat(result).isNull();
+⋮----
+void verify_ShouldReturnEmptyPayload_WhenExceptionOccurs() throws Exception {
+⋮----
+when(mockVerifier.verify(token)).thenThrow(new RuntimeException("boom"));
+⋮----
+GoogleIdToken.Payload result = googleTokenVerifier.verify(token);
+⋮----
+assertThat(result)
+.isNotNull()
+.isInstanceOf(GoogleIdToken.Payload.class);
+</file>
+
+<file path="src/test/java/fontys/sem3/individual/backend/business/impl/MatchServiceImplTest.java">
+class MatchServiceImplTest {
+⋮----
+void getMatchById_ShouldReturnMatchResponse_WhenMatchExists() {
+// Arrange
+MatchEntity mockMatch = MatchEntity.builder()
+.id(1L)
+.apiId(101L)
+.homeTeam(new TeamEntity(1L, 201L, "Home", "logo1"))
+.awayTeam(new TeamEntity(2L, 202L, "Away", "logo2"))
+.stadium(new StadiumEntity(1L, 301L, "Stadium", 50000L, "img"))
+.soldTickets(100L)
+.date(LocalDateTime.now())
+.build();
+⋮----
+when(matchRepository.findById(1L)).thenReturn(Optional.of(mockMatch));
+⋮----
+// Act
+MatchResponse result = matchService.getMatchById(1L);
+⋮----
+// Assert
+assertThat(result.getId()).isEqualTo(1L);
+assertThat(result.getApiId()).isEqualTo(101L);
+assertThat(result.getHomeTeam().getName()).isEqualTo("Home");
+⋮----
+void getMatchById_ShouldThrowException_WhenMatchNotFound() {
+⋮----
+when(matchRepository.findById(99L)).thenReturn(Optional.empty());
+⋮----
+ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
+matchService.getMatchById(99L);
+⋮----
+assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+assertThat(exception.getReason()).isEqualTo("Match not found");
+⋮----
+void getMatchByApiId_ShouldReturnMatchResponse_WhenMatchExist(){
+⋮----
+when(matchRepository.getMatchByApiId(1L)).thenReturn(Optional.of(mockMatch));
+⋮----
+MatchResponse result = matchService.getMatchByApiId(1L);
+⋮----
+void getMatchByApiId_ShouldThrowException_WhenMatchNotFound() {
+⋮----
+when(matchRepository.getMatchByApiId(99L)).thenReturn(Optional.empty());
+⋮----
+matchService.getMatchByApiId(99L);
+⋮----
+void getUpcomingMatches_ShouldReturnLimitedMatches_WhenApiResponseIsValid() throws Exception {
+⋮----
+HttpHeaders headers = new HttpHeaders();
+headers.set("x-apisports-key", "someKey");
+⋮----
+when(restTemplate.exchange(
+ArgumentMatchers.anyString(),
+ArgumentMatchers.eq(HttpMethod.GET),
+ArgumentMatchers.any(HttpEntity.class),
+ArgumentMatchers.eq(String.class)
+)).thenReturn(new ResponseEntity<>(apiResponse, HttpStatus.OK));
+⋮----
+TeamResponse savedTeamA = new TeamResponse(1L, 201L, "Team A", "logoA");
+TeamResponse savedTeamB = new TeamResponse(2L, 202L, "Team B", "logoB");
+⋮----
+when(teamService.getTeamByApiId(201L))
+.thenReturn(null)
+.thenReturn(savedTeamA);
+⋮----
+when(teamService.getTeamByApiId(202L))
+⋮----
+.thenReturn(savedTeamB);
+⋮----
+when(stadiumService.getStadiumByApiId(301L))
+⋮----
+.thenReturn(new StadiumResponse(1L, 301L, "Stadium", 0L, ""));
+⋮----
+List<MatchResponse> matches = matchService.getUpcomingMatches(1, 2025, 1);
+⋮----
+assertThat(matches).hasSize(1);
+assertThat(matches.get(0).getApiId()).isEqualTo(555L);
+⋮----
+void getUpcomingMatches_ShouldThrowException_WhenJsonIsInvalid() {
+⋮----
+ArgumentMatchers.any(),
+⋮----
+)).thenReturn(new ResponseEntity<>("invalid_json", HttpStatus.OK));
+⋮----
+// Act & Assert
+assertThrows(ResponseStatusException.class, () ->
+matchService.getUpcomingMatches(1, 2025, 1));
+⋮----
+void getUpcomingMatches_ShouldReturnLimitedMatches_WhenApiResponseIsValidAndTeamsAndStadiumsAreInRepository() throws Exception {
+⋮----
+void getUpcomingMatches_ShouldReturnLimitedMatches_WhenApiResponseIsValidAndMatchAreInRepository() throws Exception {
+⋮----
+.apiId(555L)
+⋮----
+when(matchRepository.getMatchByApiId(555L)).thenReturn(Optional.ofNullable(mockMatch));
+</file>
+
+<file path="src/test/java/fontys/sem3/individual/backend/business/impl/StadiumServiceImplTest.java">
+class StadiumServiceImplTest {
+⋮----
+void getStadiumById_ShouldReturnStadiumResponse() {
+// Arrange
+StadiumEntity stadiumEntity = new StadiumEntity(1L, 101L, "Bernabeu", 75000L, "img.png");
+when(stadiumRepository.findById(1L)).thenReturn(Optional.of(stadiumEntity));
+⋮----
+// Act
+StadiumResponse response = stadiumService.getStadiumById(1L);
+⋮----
+// Assert
+assertNotNull(response);
+assertEquals(1L, response.getId());
+assertEquals("Bernabeu", response.getName());
+⋮----
+void getStadiumById_ShouldReturnNull_WhenNotFound() {
+⋮----
+when(stadiumRepository.findById(2L)).thenReturn(Optional.empty());
+⋮----
+StadiumResponse response = stadiumService.getStadiumById(2L);
+⋮----
+assertNull(response);
+⋮----
+void getStadiumByApiId_ShouldReturnStadiumResponse() {
+⋮----
+when(stadiumRepository.getStadiumByApiId(101L)).thenReturn(Optional.of(stadiumEntity));
+⋮----
+StadiumResponse response = stadiumService.getStadiumByApiId(101L);
+⋮----
+assertEquals(101L, response.getApiId());
+⋮----
+void getStadiumByApiId_ShouldReturnNull_WhenNotFound() {
+⋮----
+when(stadiumRepository.getStadiumByApiId(999L)).thenReturn(Optional.empty());
+⋮----
+StadiumResponse response = stadiumService.getStadiumByApiId(999L);
+⋮----
+void saveStadium_ShouldSaveToRepository() {
+⋮----
+StadiumEntity stadiumEntity = new StadiumEntity();
+⋮----
+stadiumService.saveStadium(stadiumEntity);
+⋮----
+verify(stadiumRepository, times(1)).save(stadiumEntity);
+⋮----
+void searchStadiums_ShouldReturnStadiums() {
+⋮----
+when(restTemplate.exchange(anyString(), eq(HttpMethod.GET), any(), eq(String.class)))
+.thenReturn(mockResponse);
+⋮----
+SearchStadiumResponse response = stadiumService.searchStadiums("Bernabeu", 0, 10);
+⋮----
+assertEquals(1, response.getStadiums().size());
+assertEquals("Bernabeu", response.getStadiums().get(0).getName());
+⋮----
+void searchStadiums_ShouldThrowException_WhenSearchTermTooShort() {
+⋮----
+IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+stadiumService.searchStadiums("Al", 0, 10);
+⋮----
+assertEquals("Search term must be at least 3 characters long.", exception.getMessage());
+⋮----
+void extractStadiums_ShouldThrowException_WhenInvalidJson() {
+⋮----
+ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
+stadiumService.searchStadiums("Test", 0, 10);
+⋮----
+assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exception.getStatusCode());
+</file>
+
+<file path="src/test/java/fontys/sem3/individual/backend/business/impl/TeamServiceImplTest.java">
+class TeamServiceImplTest {
+⋮----
+void setup() {
+// Set fake API key via reflection
+ReflectionTestUtils.setField(teamService, "apiKey", "FAKE_API_KEY");
+⋮----
+void getTeamById_ShouldReturnTeam() {
+// Arrange
+TeamEntity entity = TeamEntity.builder().id(1L).apiId(100L).name("PSV").logo("logo-url").build();
+when(teamRepository.findById(1L)).thenReturn(Optional.of(entity));
+⋮----
+// Act
+TeamResponse response = teamService.getTeamById(1L);
+⋮----
+// Assert
+assertNotNull(response);
+assertEquals(1L, response.getId());
+assertEquals("PSV", response.getName());
+⋮----
+void getTeamById_TeamNotFound_ShouldReturnNull() {
+⋮----
+when(teamRepository.findById(1L)).thenReturn(Optional.empty());
+⋮----
+assertNull(response);
+⋮----
+void getTeamByApiId_ShouldReturnTeam() {
+⋮----
+TeamEntity entity = TeamEntity.builder().id(1L).apiId(123L).name("Ajax").logo("logo.png").build();
+when(teamRepository.getTeamByApiId(123L)).thenReturn(Optional.of(entity));
+⋮----
+TeamResponse response = teamService.getTeamByApiId(123L);
+⋮----
+assertEquals(123L, response.getApiId());
+⋮----
+void getTeamByApiId_TeamNotFound_ReturnsNull() {
+⋮----
+when(teamRepository.getTeamByApiId(999L)).thenReturn(Optional.empty());
+⋮----
+TeamResponse result = teamService.getTeamByApiId(999L);
+⋮----
+assertNull(result);
+⋮----
+void saveTeam_ShouldSaveTeam() {
+⋮----
+TeamEntity team = TeamEntity.builder().id(1L).name("TestTeam").build();
+⋮----
+teamService.saveTeam(team);
+⋮----
+verify(teamRepository).save(team);
+⋮----
+void searchTeams_ShouldReturnTeams() {
+⋮----
+when(restTemplate.exchange(
+anyString(), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class))
+).thenReturn(responseEntity);
+⋮----
+SearchTeamResponse response = teamService.searchTeams("psv", 0, 1);
+⋮----
+assertEquals(1, response.getTeams().size());
+assertEquals("PSV", response.getTeams().get(0).getName());
+⋮----
+void searchTeams_SearchTooShort_ThrowsException() {
+⋮----
+IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+() -> teamService.searchTeams("ab", 0, 2));
+⋮----
+assertEquals("Search term must be at least 3 characters long.", exception.getMessage());
+⋮----
+void searchTeams_InvalidJson_ThrowsException() {
+⋮----
+when(restTemplate.exchange(anyString(), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class)))
+.thenReturn(responseEntity);
+⋮----
+ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+() -> teamService.searchTeams("psv", 0, 2));
+⋮----
+assertTrue(ex.getMessage().contains("500 INTERNAL_SERVER_ERROR"));
+</file>
+
+<file path="src/test/java/fontys/sem3/individual/backend/business/impl/TicketServiceImplTest.java">
+class TicketServiceImplTest {
+⋮----
+void buyTicket_ShouldCreateTicketAndReturnId() {
+// Arrange
+⋮----
+BigDecimal price = BigDecimal.valueOf(25.5);
+⋮----
+BuyTicketRequest request = new BuyTicketRequest(userId, matchId, price);
+⋮----
+User user = new User(userId, "test@mail.com", "secret", Role.USER);
+MatchEntity matchEntity = MatchEntity.builder().id(matchId).soldTickets(5L).build();
+TicketEntity savedTicket = TicketEntity.builder().id(10L).build();
+⋮----
+when(userService.getUser(userId)).thenReturn(Optional.of(user));
+when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+when(ticketRepository.save(any(TicketEntity.class))).thenReturn(savedTicket);
+⋮----
+// Act
+BuyTicketResponse response = ticketService.buyTicket(request);
+⋮----
+// Assert
+assertNotNull(response);
+assertEquals(10L, response.getId());
+verify(matchRepository).save(any(MatchEntity.class));
+verify(ticketRepository).save(any(TicketEntity.class));
+⋮----
+void buyTicket_UserNotFound_ThrowsException() {
+⋮----
+BuyTicketRequest request = new BuyTicketRequest(userId, 2L, BigDecimal.valueOf(25.5));
+⋮----
+when(userService.getUser(userId)).thenReturn(Optional.empty());
+⋮----
+// Act + Assert
+ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+() -> ticketService.buyTicket(request));
+⋮----
+assertEquals("404 NOT_FOUND \"User not found\"", ex.getMessage());
+verify(ticketRepository, never()).save(any());
+⋮----
+void buyTicket_MatchNotFound_ThrowsException() {
+⋮----
+BuyTicketRequest request = new BuyTicketRequest(userId, matchId, BigDecimal.valueOf(25.5));
+⋮----
+User user = new User(userId, "test@mail.com", "pw", Role.USER);
+⋮----
+when(matchRepository.findById(matchId)).thenReturn(Optional.empty());
+⋮----
+IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+⋮----
+assertEquals("Match not found", ex.getMessage());
+⋮----
+void getTicket_ShouldReturnTicket() {
+⋮----
+UserEntity user = new UserEntity(userId, "test@mail.com", "secret", RoleEntity.USER);
+MatchEntity matchEntity = MatchEntity.builder()
+.id(1L)
+.homeTeam(TeamEntity.builder().id(1L).name("Team A").logo("logoA").build())
+.awayTeam(TeamEntity.builder().id(2L).name("Team B").logo("logoB").build())
+.stadium(StadiumEntity.builder().id(3L).name("Stadium").image("image").capacity(100L).build())
+.soldTickets(5L).build();
+TicketEntity entity = TicketEntity.builder()
+.id(ticketId)
+.price(BigDecimal.valueOf(25.5))
+.user(user)
+.match(matchEntity)
+.purchaseDate(LocalDateTime.now())
+.build();
+when(ticketRepository.findById(ticketId)).thenReturn(Optional.of(entity));
+⋮----
+Optional<Ticket> result = ticketService.getTicket(ticketId);
+⋮----
+assertTrue(result.isPresent());
+assertEquals(ticketId, result.get().getId());
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/business/impl/AuthServiceImpl.java">
+public class AuthServiceImpl implements IAuthService {
+⋮----
+public String login(AuthRequest request) {
+User user = userService.getUserByEmail(request.getEmail())
+.orElseThrow(() -> new UsernameNotFoundException("User not found"));
+if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+⋮----
+return jwtUtil.generateToken(user.getEmail(), user.getRole().toString());
+⋮----
+public String googleLogin(String token) {
+GoogleIdToken.Payload payload = tokenVerifier.verify(token);
+// look at this cause user has no password maybe able to get it from Google
+if (payload.getEmail() == null) {
+⋮----
+String email = payload.getEmail();
+User user = userService.getUserByEmail(email).orElseGet(() -> {
+// Auto-register new user
+userService.createUser(CreateUserRequest.builder()
+.email(email)
+.role(Role.USER)
+.build());
+return userService.getUserByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+⋮----
+public String signup(SignupRequest request) {
+if (userService.getUserByEmail(request.getEmail()).isPresent()) {
+⋮----
+String email = request.getEmail();
+String password = new BCryptPasswordEncoder().encode(request.getPassword());
+⋮----
+.password(password)
+⋮----
+return this.login(AuthRequest.builder()
+⋮----
+public String logout() {
+ResponseCookie deleteCookie = ResponseCookie.from(TOKEN, "")
+.httpOnly(true)
+.secure(true)
+.path("/")
+.maxAge(0)
+.sameSite("Strict")
+.build();
+return deleteCookie.toString();
+⋮----
+public ResponseCookie getCookie(String jwt) {
+return ResponseCookie.from(TOKEN, jwt)
+⋮----
+.secure(true) // alleen over HTTPS
+.path("/") // wordt bij elke request meegestuurd
+.maxAge(Duration.ofHours(12))
+.sameSite("Strict") // of "Lax", afhankelijk van je front-backend domeinen
+⋮----
+public Long isLoggedIn() {
+Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+if (authentication != null && authentication.isAuthenticated() &&
+!"anonymousUser".equals(authentication.getPrincipal())) {
+⋮----
+Optional<User> currentUser = userService.getUserByEmail(authentication.getName());
+if(currentUser.isPresent()){
+return currentUser.get().getId();
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/business/ITicketService.java">
+public interface ITicketService {
+BuyTicketResponse buyTicket(BuyTicketRequest buyTicketRequest);
+Optional<Ticket> getTicket(Long id);
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/business/IUserService.java">
+public interface IUserService {
+Optional<User> getUser(Long id);
+CreateUserResponse createUser(CreateUserRequest user);
+void updateUser(Long id, UpdateUserRequest user);
+Optional<User> getUserByEmail(String email);
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/Match.java">
+public class Match {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/request/UpdateUserRequest.java">
+public class UpdateUserRequest {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/response/MatchResponse.java">
+public class MatchResponse {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/Stadium.java">
+public class Stadium {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/Team.java">
+public class Team {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/security/JwtRequestFilter.java">
+public class JwtRequestFilter extends OncePerRequestFilter {
+⋮----
+protected void doFilterInternal(HttpServletRequest request,
+⋮----
+String token = extractTokenFromHeaderOrCookie(request);
+if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+String userEmail = jwtUtil.extractUserEmail(token);
+⋮----
+UserEntity user = userRepository.getUserByEmail(userEmail)
+.orElseThrow(() -> new UsernameNotFoundException("User not found"));
+⋮----
+if (jwtUtil.isTokenValid(token)) {
+⋮----
+new UsernamePasswordAuthenticationToken(
+⋮----
+List.of(new SimpleGrantedAuthority("ROLE_"+ user.getRole().toString().toUpperCase()))
+⋮----
+SecurityContextHolder.getContext().setAuthentication(authToken);
+⋮----
+filterChain.doFilter(request, response);
+⋮----
+private String extractTokenFromHeaderOrCookie(HttpServletRequest request) {
+⋮----
+String authorizationHeader = request.getHeader("Authorization");
+if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+return authorizationHeader.substring(7);
+⋮----
+if (request.getCookies() != null) {
+for (Cookie cookie : request.getCookies()) {
+if ("token".equals(cookie.getName())) {
+return cookie.getValue();
+</file>
+
 <file path="src/main/java/fontys/sem3/individual/backend/BackendApplication.java">
 public class BackendApplication {
 ⋮----
@@ -733,15 +1504,180 @@ public static void main(String[] args) {
 SpringApplication.run(BackendApplication.class, args);
 </file>
 
-<file path="src/main/java/fontys/sem3/individual/backend/business/impl/StadiumApiServiceImpl.java">
-public class StadiumApiServiceImpl implements IStadiumApiService {
+<file path="src/main/java/fontys/sem3/individual/backend/business/impl/GoogleTokenVerifierImpl.java">
+public class GoogleTokenVerifierImpl implements IGoogleTokenVerifier {
+⋮----
+GoogleNetHttpTransport.newTrustedTransport(),
+GsonFactory.getDefaultInstance())
+.setAudience(Collections.singletonList("470943653508-sb09ekl3nkmhsham3clnk50anv7fs6cn.apps.googleusercontent.com"))
+.build();
+⋮----
+public GoogleIdToken.Payload verify(String idTokenString) {
+⋮----
+GoogleIdToken idToken = verifier.verify(idTokenString);
+return (idToken != null) ? idToken.getPayload() : null;
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/business/impl/MatchServiceImpl.java">
+public class MatchServiceImpl implements IMatchService {
+⋮----
+public MatchResponse getMatchById(Long id) {
+MatchEntity foundMatch = matchRepository.findById(id).orElseThrow(()
+-> new ResponseStatusException(HttpStatus.NOT_FOUND, ERROR));
+return buildMatchResponse(foundMatch);
+⋮----
+public MatchResponse getMatchByApiId(Long apiId) {
+MatchEntity foundMatch = matchRepository.getMatchByApiId(apiId).orElseThrow(()
+⋮----
+public List<MatchResponse> getUpcomingMatches(int leagueId, int season, int limit) {
+⋮----
+HttpHeaders headers = new HttpHeaders();
+headers.set("x-apisports-key", apiKey);
+headers.set("x-rapidapi-host", "v3.football.api-sports.io");
+⋮----
+String url = String.format("%s?league=%d&season=%d", API_URL, leagueId, season);
+⋮----
+ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
+⋮----
+ObjectMapper objectMapper = new ObjectMapper();
+JsonNode root = objectMapper.readTree(response.getBody());
+JsonNode fixtures = root.path("response");
+⋮----
+for (int i = 0; i < Math.min(limit, fixtures.size()); i++) {
+JsonNode fixture = fixtures.get(i);
+Optional<MatchEntity> optionalMatch = matchRepository.getMatchByApiId(fixture.get(FIXTURE).get("id").asLong());
+if(optionalMatch.isEmpty()) {
+// made a change on match check if match gets updated correctly
+MatchEntity match = parseMatch(fixture);
+// home team
+checkHomeTeam(match);
+// away team
+checkAwayTeam(match);
+// stadium
+checkStadium(match);
+matchRepository.save(match);
+matchResponseList.add(buildMatchResponse(match));
+⋮----
+// problem with match id not showing
+matchResponseList.add(buildMatchResponse(optionalMatch.get()));
+⋮----
+throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
+⋮----
+private MatchResponse buildMatchResponse(MatchEntity matchEntity) {
+//make static converter for team and stadium and match
+Team homeTeam = Team.builder()
+.id(matchEntity.getHomeTeam().getId())
+.apiId(matchEntity.getHomeTeam().getApiId())
+.name(matchEntity.getHomeTeam().getName())
+.logo(matchEntity.getHomeTeam().getLogo())
+.build();
+Team awayTeam = Team.builder()
+.id(matchEntity.getAwayTeam().getId())
+.apiId(matchEntity.getAwayTeam().getApiId())
+.name(matchEntity.getAwayTeam().getName())
+.logo(matchEntity.getAwayTeam().getLogo())
+⋮----
+Stadium stadium = Stadium.builder()
+.id(matchEntity.getStadium().getId())
+.apiId(matchEntity.getStadium().getApiId())
+.name(matchEntity.getStadium().getName())
+.capacity(matchEntity.getStadium().getCapacity())
+.image(matchEntity.getStadium().getImage())
+⋮----
+return MatchResponse.builder()
+.id(matchEntity.getId())
+.apiId(matchEntity.getApiId())
+.homeTeam(homeTeam)
+.awayTeam(awayTeam)
+.stadium(stadium)
+.soldTickets(matchEntity.getSoldTickets())
+.date(matchEntity.getDate())
+⋮----
+private MatchEntity parseMatch(JsonNode fixture) {
+return MatchEntity.builder()
+.apiId(fixture.get(FIXTURE).get("id").asLong())
+.date(parseDate(fixture.get(FIXTURE).get("date").asText()))
+.homeTeam(parseTeam(fixture.get("teams").get("home")))
+.awayTeam(parseTeam(fixture.get("teams").get("away")))
+.stadium(parseStadium(fixture.get(FIXTURE).get("venue")))
+.soldTickets(0L) // API does not provide this data, default to 0
+⋮----
+private TeamEntity parseTeam(JsonNode teamNode) {
+return TeamEntity.builder()
+.apiId(teamNode.get("id").asLong())
+.name(teamNode.get("name").asText())
+.logo(teamNode.get("logo").asText())
+⋮----
+private StadiumEntity parseStadium(JsonNode venueNode) {
+return StadiumEntity.builder()
+.apiId(venueNode.get("id").asLong())
+.name(venueNode.get("name").asText())
+.capacity(0L) // Capacity not always available, default to 0
+.image("")
+⋮----
+private LocalDateTime parseDate(String dateString) {
+return LocalDateTime.parse(dateString, DateTimeFormatter.ISO_DATE_TIME);
+⋮----
+private TeamEntity parseTeam(TeamResponse team) {
+⋮----
+.id(team.getId())
+.apiId(team.getApiId())
+.name(team.getName())
+.logo(team.getLogo())
+⋮----
+private StadiumEntity parseStadium(StadiumResponse stadium) {
+⋮----
+.id(stadium.getId())
+.apiId(stadium.getApiId())
+.name(stadium.getName())
+.capacity(stadium.getCapacity())
+.image(stadium.getImage())
+⋮----
+private MatchEntity checkHomeTeam(MatchEntity match) {
+TeamResponse homeTeam = teamService.getTeamByApiId(match.getHomeTeam().getApiId());
+⋮----
+teamService.saveTeam(match.getHomeTeam());
+match.setHomeTeam(parseTeam(teamService.getTeamByApiId(match.getHomeTeam().getApiId())));
+⋮----
+match.setHomeTeam(parseTeam(homeTeam));
+⋮----
+private MatchEntity checkAwayTeam(MatchEntity match) {
+TeamResponse awayTeam = teamService.getTeamByApiId(match.getAwayTeam().getApiId());
+⋮----
+teamService.saveTeam(match.getAwayTeam());
+match.setAwayTeam(parseTeam(teamService.getTeamByApiId(match.getAwayTeam().getApiId())));
+⋮----
+match.setAwayTeam(parseTeam(awayTeam));
+⋮----
+private MatchEntity checkStadium(MatchEntity match) {
+StadiumResponse stadiumResponse = stadiumService.getStadiumByApiId(match.getStadium().getApiId());
+⋮----
+stadiumService.saveStadium(match.getStadium());
+match.setStadium(parseStadium(stadiumService.getStadiumByApiId(match.getStadium().getApiId())));
+⋮----
+match.setStadium(parseStadium(stadiumResponse));
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/business/impl/StadiumServiceImpl.java">
+public class StadiumServiceImpl implements IStadiumService {
+⋮----
+public StadiumResponse getStadiumById(Long id) {
+StadiumEntity stadiumEntity = stadiumRepository.findById(id).orElse(null);
+⋮----
+return buildStadiumResponse(stadiumEntity);
+⋮----
+public StadiumResponse getStadiumByApiId(Long apiId) {
+StadiumEntity stadiumEntity = stadiumRepository.getStadiumByApiId(apiId).orElse(null);
+⋮----
+public void saveStadium(StadiumEntity stadium) {
+stadiumRepository.save(stadium);
 ⋮----
 public SearchStadiumResponse searchStadiums(String search, int page, int size) {
 if (search.length() < 3) {
 throw new IllegalArgumentException("Search term must be at least 3 characters long.");
 ⋮----
 HttpHeaders headers = new HttpHeaders();
-headers.set("x-apisports-key", API_KEY);
+headers.set("x-apisports-key", apiKey);
 headers.set("x-rapidapi-host", "v3.football.api-sports.io");
 ⋮----
 String url = String.format("%s?search=%s", API_URL, search);
@@ -760,7 +1696,7 @@ JsonNode venues = root.path("response");
 ⋮----
 stadiums.add(parseStadium(venue));
 ⋮----
-e.printStackTrace();
+throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
 ⋮----
 private List<Stadium> paginateStadiums(List<Stadium> stadiums, int page, int size) {
 int start = Math.min(page * size, stadiums.size());
@@ -770,23 +1706,42 @@ return stadiums.subList(start, end);
 ⋮----
 private Stadium parseStadium(JsonNode venueNode) {
 return Stadium.builder()
-.id(venueNode.get("id").asLong())
+.apiId(venueNode.get("id").asLong())
 .name(venueNode.get("name").asText())
-.capacity(venueNode.has("capacity") && !venueNode.get("capacity").isNull()
-? venueNode.get("capacity").asLong() : 0L)
-.image(venueNode.has("image") && !venueNode.get("image").isNull()
-? venueNode.get("image").asText() : "")
+.capacity(venueNode.has(CAPACITY) && !venueNode.get(CAPACITY).isNull()
+? venueNode.get(CAPACITY).asLong() : 0L)
+.image(venueNode.has(IMAGE) && !venueNode.get(IMAGE).isNull()
+? venueNode.get(IMAGE).asText() : "")
+⋮----
+private StadiumResponse buildStadiumResponse(StadiumEntity stadiumEntity) {
+return StadiumResponse.builder()
+.id(stadiumEntity.getId())
+.apiId(stadiumEntity.getApiId())
+.name(stadiumEntity.getName())
+.capacity(stadiumEntity.getCapacity())
+.image(stadiumEntity.getImage())
 </file>
 
-<file path="src/main/java/fontys/sem3/individual/backend/business/impl/TeamApiServiceImpl.java">
-public class TeamApiServiceImpl implements ITeamApiService {
+<file path="src/main/java/fontys/sem3/individual/backend/business/impl/TeamServiceImpl.java">
+public class TeamServiceImpl implements ITeamService {
+⋮----
+public TeamResponse getTeamById(Long id) {
+TeamEntity teamEntity = teamRepository.findById(id).orElse(null);
+⋮----
+return buildTeamResponse(teamEntity);
+⋮----
+public TeamResponse getTeamByApiId(Long apiId) {
+TeamEntity teamEntity = teamRepository.getTeamByApiId(apiId).orElse(null);
+⋮----
+public void saveTeam(TeamEntity team) {
+teamRepository.save(team);
 ⋮----
 public SearchTeamResponse searchTeams(String search, int page, int size) {
 if (search.length() < 3) {
 throw new IllegalArgumentException("Search term must be at least 3 characters long.");
 ⋮----
 HttpHeaders headers = new HttpHeaders();
-headers.set("x-apisports-key", API_KEY);
+headers.set("x-apisports-key", apiKey);
 headers.set("x-rapidapi-host", "v3.football.api-sports.io");
 ⋮----
 String url = String.format("%s?search=%s", API_URL, search);
@@ -805,7 +1760,7 @@ JsonNode teams = root.path("response");
 ⋮----
 teamsList.add(parseTeam(team));
 ⋮----
-e.printStackTrace();
+throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
 ⋮----
 private List<Team> paginateTeams(List<Team> teams, int page, int size) {
 int start = Math.min(page * size, teams.size());
@@ -816,171 +1771,16 @@ return teams.subList(start, end);
 private Team parseTeam(JsonNode teamNode) {
 JsonNode teamData = teamNode.get("team");
 return Team.builder()
-.id(teamData.get("id").asLong())
+.apiId(teamData.get("id").asLong())
 .name(teamData.get("name").asText())
 .logo(teamData.get("logo").asText())
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/business/impl/UserConverter.java">
-final class UserConverter {
 ⋮----
-public static User convertUser(UserEntity userEntity) {
-return User.builder()
-.id(userEntity.getId())
-.email(userEntity.getEmail())
-.password(userEntity.getPassword())
-.role(Role.valueOf(userEntity.getRole().toString()))
-.build();
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/business/ITeamApiService.java">
-public interface ITeamApiService {
-⋮----
-SearchTeamResponse searchTeams(String search, int page, int size);
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/business/ITicketService.java">
-public interface ITicketService {
-BuyTicketResponse buyTicket(BuyTicketRequest buyTicketRequest);
-Optional<Ticket> GetTicket(Long id);
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/business/IUserService.java">
-public interface IUserService {
-Optional<User> getUser(Long id);
-CreateUserResponse createUser(CreateUserRequest user);
-void updateUser(Long id, UpdateUserRequest user);
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/controller/TeamController.java">
-public class TeamController {
-⋮----
-public ResponseEntity<SearchTeamResponse> searchTeams(@RequestParam String searchQuery,
-⋮----
-return ResponseEntity.ok(teamApiService.searchTeams(searchQuery, page, size));
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/Match.java">
-public class Match {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/request/BuyTicketRequest.java">
-public class BuyTicketRequest {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/request/CreateUserRequest.java">
-public class CreateUserRequest {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/request/SearchStadiumRequest.java">
-public class SearchStadiumRequest {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/request/UpdateUserRequest.java">
-public class UpdateUserRequest {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/response/BuyTicketResponse.java">
-public class BuyTicketResponse {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/response/CreateUserResponse.java">
-public class CreateUserResponse {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/response/MatchResponse.java">
-public class MatchResponse {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/response/SearchStadiumResponse.java">
-public class SearchStadiumResponse {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/response/SearchTeamResponse.java">
-public class SearchTeamResponse {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/Role.java">
-
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/Stadium.java">
-public class Stadium {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/Team.java">
-public class Team {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/User.java">
-public class User {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/MatchEntity.java">
-public class MatchEntity {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/RoleEntity.java">
-
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/StadiumEntity.java">
-public class StadiumEntity {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/TeamEntity.java">
-public class TeamEntity {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/UserEntity.java">
-import lombok.*;
-⋮----
-public class UserEntity {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/persistence/impl/FakeTicketRepositoryImpl.java">
-public class FakeTicketRepositoryImpl implements ITicketRepository {
-⋮----
-public Long buyTicket(TicketEntity ticket) {
-ticket.setId(Long.valueOf(savedTickets.size() + 1));
-savedTickets.put(ticket.getId(), ticket);
-return ticket.getId();
-⋮----
-public Optional<TicketEntity> getTicket(Long id) {
-return Optional.ofNullable(this.savedTickets.get(id));
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/persistence/ITicketRepository.java">
-public interface ITicketRepository {
-Long buyTicket(TicketEntity ticket);
-Optional<TicketEntity> getTicket(Long id);
-</file>
-
-<file path="src/main/resources/application.properties">
-spring.application.name=backend
-spring.datasource.url=jdbc:mysql://localhost:3306/hattrickets
-spring.datasource.username=root
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-spring.jpa.hibernate.ddl-auto=none
-
-
-# Flyway
-spring.flyway.enabled=true
-spring.flyway.baseline-on-migrate=true
-logging.level.org.flywaydb.core=DEBUG
-spring.flyway.locations=classpath:db/migration
-</file>
-
-<file path="src/test/java/fontys/sem3/individual/backend/BackendApplicationTests.java">
-class BackendApplicationTests {
-⋮----
-void contextLoads() {
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/business/IFootballApiService.java">
-public interface IFootballApiService {
-List<Match> getUpcomingFixtures(int leagueId, int season, int nextMatches);
-MatchResponse getMatchById(Long matchId);
+private TeamResponse buildTeamResponse(TeamEntity teamEntity) {
+return TeamResponse.builder()
+.id(teamEntity.getId())
+.apiId(teamEntity.getApiId())
+.name(teamEntity.getName())
+.logo(teamEntity.getLogo())
 </file>
 
 <file path="src/main/java/fontys/sem3/individual/backend/business/impl/TicketConverter.java">
@@ -1015,12 +1815,205 @@ return Ticket.builder()
 .build();
 </file>
 
+<file path="src/main/java/fontys/sem3/individual/backend/config/SecurityConfig.java">
+public class SecurityConfig {
+⋮----
+public SecurityFilterChain filterChain(HttpSecurity http, JwtRequestFilter jwtRequestFilter) throws Exception {
+⋮----
+.csrf(AbstractHttpConfigurer::disable)
+.authorizeHttpRequests(auth -> auth
+.requestMatchers("/api/auth/**").permitAll() // login is public
+.requestMatchers("/api/admin/**").hasRole("ADMIN")
+.requestMatchers("/api/user/**").hasRole("USER")
+.anyRequest().authenticated()
+⋮----
+.addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class)
+.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+.build();
+⋮----
+public PasswordEncoder passwordEncoder() {
+return new BCryptPasswordEncoder();
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/controller/TeamController.java">
+public class TeamController {
+⋮----
+public ResponseEntity<SearchTeamResponse> searchTeams(@RequestParam String searchQuery,
+⋮----
+return ResponseEntity.ok(teamApiService.searchTeams(searchQuery, page, size));
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/Ticket.java">
+public class Ticket {
+⋮----
+private Match match; //futere class match here
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/RoleEntity.java">
+
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/UserEntity.java">
+import lombok.*;
+⋮----
+public class UserEntity {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/IMatchRepository.java">
+public interface IMatchRepository extends JpaRepository<MatchEntity, Long> {
+Optional<MatchEntity> getMatchByApiId(Long id);
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/impl/FakeTicketRepositoryImpl.java">
+public class FakeTicketRepositoryImpl {
+⋮----
+// @Override
+public Long buyTicket(TicketEntity ticket) {
+ticket.setId(Long.valueOf(savedTickets.size() + 1L));
+savedTickets.put(ticket.getId(), ticket);
+return ticket.getId();
+⋮----
+public Optional<TicketEntity> getTicket(Long id) {
+return Optional.ofNullable(this.savedTickets.get(id));
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/IStadiumRepository.java">
+public interface IStadiumRepository extends JpaRepository<StadiumEntity, Long> {
+Optional<StadiumEntity> getStadiumByApiId(Long apiId);
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/ITeamRepository.java">
+public interface ITeamRepository extends JpaRepository<TeamEntity, Long> {
+Optional<TeamEntity> getTeamByApiId(Long apiId);
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/ITicketRepository.java">
+public interface ITicketRepository extends JpaRepository<TicketEntity, Long> {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/security/JwtUtil.java">
+public class JwtUtil {
+private static final Key SECRET_KEY = Keys.hmacShaKeyFor("RonaldoIsTheGoatSIUUUUUU12345678".getBytes(StandardCharsets.UTF_8));
+⋮----
+public String generateToken(String userEmail, String role) {
+return Jwts.builder()
+.setId(UUID.randomUUID().toString())
+.claim("role", role)
+.setSubject(userEmail)
+.setIssuedAt(new Date())
+.setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60)) // 1 hour
+.signWith(SECRET_KEY, SignatureAlgorithm.HS256)
+.compact();
+⋮----
+public Claims extractAllClaims(String token) {
+⋮----
+return Jwts.parserBuilder()
+.setSigningKey(SECRET_KEY)
+.build()
+.parseClaimsJws(token)
+.getBody();
+⋮----
+return Jwts.claims();
+⋮----
+public String extractUserEmail(String token) {
+Claims claims = extractAllClaims(token);
+return claims != null ? claims.getSubject() : null;
+⋮----
+public String extractRole(String token) {
+return extractAllClaims(token).get("role", String.class);
+⋮----
+public boolean isTokenValid(String token) {
+return extractAllClaims(token).getExpiration().after(new Date());
+</file>
+
+<file path="src/main/resources/application.properties">
+spring.application.name=backend
+spring.datasource.url=jdbc:mysql://localhost:3306/hattrickets
+spring.datasource.username=root
+spring.datasource.password=
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.jpa.hibernate.ddl-auto=none
+spring.jpa.database-platform=org.hibernate.dialect.MySQL8Dialect
+spring.flyway.driver=com.mysql.cj.jdbc.Driver
+# Flyway
+spring.flyway.locations=classpath:db/migration
+spring.flyway.baseline-on-migrate=true
+spring.flyway.validate-on-migrate=true
+spring.flyway.clean-on-validation-error=true
+spring.jpa.show-sql=true
+logging.level.org.hibernate.SQL=DEBUG
+spring.jpa.hibernate.naming.physical-strategy=org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+</file>
+
+<file path="src/test/java/fontys/sem3/individual/backend/BackendApplicationTests.java">
+class BackendApplicationTests {
+⋮----
+void contextLoads() { // Noncompliant - method is empty
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/business/impl/UserConverter.java">
+final class UserConverter {
+⋮----
+public static User convertUser(UserEntity userEntity) {
+return User.builder()
+.id(userEntity.getId())
+.email(userEntity.getEmail())
+.password(userEntity.getPassword())
+.role(Role.valueOf(userEntity.getRole().toString()))
+.build();
+⋮----
+public static Optional<User> convertOptionalUser(Optional<UserEntity> userEntity) {
+return userEntity.map(UserConverter::convertUser);
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/config/CorsConfig.java">
+public class CorsConfig implements WebMvcConfigurer {
+⋮----
+public void addCorsMappings(CorsRegistry registry) {
+registry.addMapping("/**")
+.allowedOrigins("http://localhost:5173")  // Voeg je frontend-domein toe
+.allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
+.allowedHeaders("*")
+.allowCredentials(true);  // Dit zorgt ervoor dat cookies worden meegestuurd
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/controller/StadiumController.java">
+//@CrossOrigin(origins = "http://localhost:5173")
+⋮----
+public class StadiumController {
+⋮----
+public ResponseEntity<SearchStadiumResponse> searchTeams(@RequestParam String searchQuery,
+⋮----
+SearchStadiumRequest searchStadiumRequest = new SearchStadiumRequest(searchQuery, page, size);
+⋮----
+return ResponseEntity.ok(stadiumService.searchStadiums(searchStadiumRequest.getSearchQuery(), searchStadiumRequest.getPage(), searchStadiumRequest.getSize()));
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/StadiumEntity.java">
+public class StadiumEntity {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/TeamEntity.java">
+public class TeamEntity {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/TicketEntity.java">
+public class TicketEntity {
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/IUserRepository.java">
+public interface IUserRepository extends JpaRepository<UserEntity, Long> {
+Optional<UserEntity> getUserByEmail(String email);
+</file>
+
 <file path="src/main/java/fontys/sem3/individual/backend/business/impl/TicketServiceImpl.java">
 public class TicketServiceImpl implements ITicketService {
 ⋮----
 public BuyTicketResponse buyTicket(BuyTicketRequest buyTicketRequest) {
 LocalDateTime currentDateTime = LocalDateTime.now();
-User foundUser = userService.getUser(buyTicketRequest.getUserId()).orElse(null);
+User foundUser = userService.getUser(buyTicketRequest.getUserId()).orElseThrow(()
+-> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+⋮----
 UserEntity foundUserEntity = UserEntity.builder()
 .id(foundUser.getId())
 .email(foundUser.getEmail())
@@ -1033,170 +2026,21 @@ TicketEntity ticketEntity = TicketEntity.builder()
 .price(buyTicketRequest.getPrice())
 .purchaseDate(currentDateTime)
 ⋮----
-Long ticketId = ticketRepository.buyTicket(ticketEntity);
+MatchEntity match = matchRepository.findById(ticketEntity.getMatch().getId())
+.orElseThrow(() -> new IllegalArgumentException("Match not found"));
+⋮----
+Long currentSold = match.getSoldTickets() != null ? match.getSoldTickets() : 0L;
+match.setSoldTickets(currentSold + 1);
+⋮----
+matchRepository.save(match);
+ticketEntity.setMatch(match);
+⋮----
+Long ticketId = ticketRepository.save(ticketEntity).getId();
 return BuyTicketResponse.builder()
 .id(ticketId)
 ⋮----
-public Optional<Ticket> GetTicket(Long id) {
-return ticketRepository.getTicket(id).map(TicketConverter::convertTicket);
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/business/IStadiumApiService.java">
-public interface IStadiumApiService {
-SearchStadiumResponse searchStadiums(String search, int page, int size);
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/config/CorsConfig.java">
-public class CorsConfig {
-⋮----
-public WebMvcConfigurer corsConfigurer() {
-return new WebMvcConfigurer() {
-⋮----
-public void addCorsMappings(CorsRegistry registry) {
-registry.addMapping("/**")  // Past CORS toe op alle endpoints
-.allowedOrigins("http://localhost:5173") // Frontend URL
-.allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH") // Toegestane HTTP-methodes
-.allowedHeaders("*") // Alle headers toestaan
-.allowCredentials(true); // Cookies en authentication headers toestaan
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/controller/StadiumController.java">
-//@CrossOrigin(origins = "http://localhost:5173")
-⋮----
-public class StadiumController {
-⋮----
-public ResponseEntity<SearchStadiumResponse> searchTeams(@RequestParam String searchQuery,
-⋮----
-SearchStadiumRequest searchStadiumRequest = new SearchStadiumRequest(searchQuery, page, size);
-⋮----
-return ResponseEntity.ok(stadiumApiService.searchStadiums(searchStadiumRequest.getSearchQuery(), searchStadiumRequest.getPage(), searchStadiumRequest.getSize()));
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/controller/UserController.java">
-public class UserController {
-⋮----
-public ResponseEntity<User> getUser(@PathVariable(value = "id") final Long id) {
-final Optional<User> userOptional = userService.getUser(id);
-if (userOptional.isEmpty()) {
-return ResponseEntity.notFound().build();
-⋮----
-return ResponseEntity.ok().body(userOptional.get());
-⋮----
-public ResponseEntity<CreateUserResponse> createUser(@RequestBody @Valid CreateUserRequest userRequest) {
-CreateUserResponse response = userService.createUser(userRequest);
-return ResponseEntity.status(HttpStatus.CREATED).body(response);
-⋮----
-public ResponseEntity<Void> updateUser(@PathVariable(value = "id") final Long id,
-⋮----
-userService.updateUser(id, userRequest);
-return ResponseEntity.noContent().build();
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/Ticket.java">
-public class Ticket {
-⋮----
-private Match match; //futere class match here
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/TicketEntity.java">
-public class TicketEntity {
-⋮----
-private MatchEntity match; //futere class match here
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/persistence/impl/FakeUserRepositoryImpl.java">
-public class FakeUserRepositoryImpl implements IUserRepository {
-⋮----
-public Optional<UserEntity> findById(Long userId) {
-return this.savedUsers.stream()
-.filter(UserEntity -> UserEntity.getId().equals(userId))
-.findFirst();
-⋮----
-public UserEntity save(UserEntity user) {
-if (user.getId() == null) {
-user.setId(NEXT_ID);
-⋮----
-this.savedUsers.add(user);
-⋮----
-public void updateUser(UserEntity user) {
-⋮----
-if (userEntity.getId().equals(user.getId())) {
-⋮----
-savedUsers.set(index, user);
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/persistence/IUserRepository.java">
-public interface IUserRepository {
-⋮----
-Optional<UserEntity> findById(Long userId);
-UserEntity save(UserEntity user);
-void updateUser(UserEntity user);
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/business/impl/FootballApiServiceImpl.java">
-public class FootballApiServiceImpl implements IFootballApiService {
-⋮----
-private final String API_KEY = "ba65ba223af07fd1b515fae24da27124"; // find more secure spot
-⋮----
-public List<Match> getUpcomingFixtures(int leagueId, int season, int limit) {
-HttpHeaders headers = new HttpHeaders();
-headers.set("x-apisports-key", API_KEY);
-headers.set("x-rapidapi-host", "v3.football.api-sports.io");
-⋮----
-String url = String.format("%s?league=%d&season=%d", API_URL, leagueId, season);
-⋮----
-ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
-⋮----
-return extractLimitedFixtures(response.getBody(), limit);
-⋮----
-private List<Match> extractLimitedFixtures(String jsonResponse, int limit) {
-⋮----
-ObjectMapper objectMapper = new ObjectMapper();
-JsonNode root = objectMapper.readTree(jsonResponse);
-JsonNode fixtures = root.path("response");
-⋮----
-for (int i = 0; i < Math.min(limit, fixtures.size()); i++) {
-JsonNode fixture = fixtures.get(i);
-matches.add(parseMatch(fixture));
-⋮----
-e.printStackTrace();
-⋮----
-public MatchResponse getMatchById(Long matchId){
-⋮----
-Match match = extractLimitedFixtures(response.getBody(), 1).get(0);
-return MatchResponse.builder()
-.id(matchId)
-.homeTeam(match.getHomeTeam())
-.awayTeam(match.getAwayTeam())
-.stadium(match.getStadium())
-.soldTickets(match.getSoldTickets())
-.date(match.getDate())
-.build();
-⋮----
-private Match parseMatch(JsonNode fixture) {
-return Match.builder()
-.id(fixture.get("fixture").get("id").asLong())
-.date(parseDate(fixture.get("fixture").get("date").asText()))
-.homeTeam(parseTeam(fixture.get("teams").get("home")))
-.awayTeam(parseTeam(fixture.get("teams").get("away")))
-.stadium(parseStadium(fixture.get("fixture").get("venue")))
-.soldTickets(0L) // API does not provide this data, default to 0
-⋮----
-private Team parseTeam(JsonNode teamNode) {
-return Team.builder()
-.id(teamNode.get("id").asLong())
-.name(teamNode.get("name").asText())
-.logo(teamNode.get("logo").asText())
-⋮----
-private Stadium parseStadium(JsonNode venueNode) {
-return Stadium.builder()
-.id(venueNode.get("id").asLong())
-.name(venueNode.get("name").asText())
-.capacity(0L) // Capacity not always available, default to 0
-.image("")
-⋮----
-private LocalDateTime parseDate(String dateString) {
-return LocalDateTime.parse(dateString, DateTimeFormatter.ISO_DATE_TIME);
+public Optional<Ticket> getTicket(Long id) {
+return ticketRepository.findById(id).map(TicketConverter::convertTicket);
 </file>
 
 <file path="src/main/java/fontys/sem3/individual/backend/business/impl/UserServiceImpl.java">
@@ -1225,24 +2069,8 @@ user.setEmail(request.getEmail());
 if (request.getRole() != null) {
 user.setRole(RoleEntity.valueOf(request.getRole().toString()));
 ⋮----
-userRepository.updateUser(user);
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/controller/MatchController.java">
-//@CrossOrigin(origins = "http://localhost:5173")
-⋮----
-public class MatchController {
-⋮----
-public ResponseEntity<List<Match>> getUpComingMatches(@RequestParam int leagueId,
-⋮----
-List<Match> foundMatches = footballApiService.getUpcomingFixtures(leagueId, season, limit);
-if (foundMatches.isEmpty()) {
-return ResponseEntity.notFound().build();
-⋮----
-return ResponseEntity.ok().body(foundMatches);
-⋮----
-public ResponseEntity<MatchResponse> getMatchById(@PathVariable Long matchId){
-return ResponseEntity.ok().body(footballApiService.getMatchById(matchId));
+public Optional<User> getUserByEmail(String email) {
+return UserConverter.convertOptionalUser(userRepository.getUserByEmail(email));
 </file>
 
 <file path="src/main/java/fontys/sem3/individual/backend/controller/TicketController.java">
@@ -1250,21 +2078,24 @@ return ResponseEntity.ok().body(footballApiService.getMatchById(matchId));
 ⋮----
 public class TicketController {
 ⋮----
-public ResponseEntity<?> buyTicket(@RequestBody @Valid BuyTicketRequest buyTicketRequest) {
+public ResponseEntity<BuyTicketResponse> buyTicket(@RequestBody @Valid BuyTicketRequest buyTicketRequest) {
 Optional<User> user = userService.getUser(buyTicketRequest.getUserId());
 if (user.isEmpty()) {
-return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("User not found.");
+return ResponseEntity.notFound().build();
 ⋮----
 BuyTicketResponse response = ticketService.buyTicket(buyTicketRequest);
 return ResponseEntity.status(HttpStatus.CREATED).body(response);
 ⋮----
 public ResponseEntity<Ticket> getTicket(@PathVariable(value = "id") final Long id)
 ⋮----
-Optional<Ticket> optionalTicket = ticketService.GetTicket(id);
+Optional<Ticket> optionalTicket = ticketService.getTicket(id);
 if (optionalTicket.isEmpty()) {
-return ResponseEntity.notFound().build();
 ⋮----
 return ResponseEntity.ok().body(optionalTicket.get());
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/MatchEntity.java">
+public class MatchEntity {
 </file>
 
 <file path="src/test/java/fontys/sem3/individual/backend/business/impl/UserServiceImplTest.java">
@@ -1339,7 +2170,6 @@ assertThat(updatedUser.get().getEmail()).isEqualTo("updated@example.com");
 assertThat(updatedUser.get().getRole()).isEqualTo(RoleEntity.ADMIN);
 assertThat(updatedUser.get().getPassword()).isEqualTo("oldPassword"); // Ensure password isn't changed
 verify(userRepository, times(2)).findById(1L);
-verify(userRepository, times(1)).updateUser(any(UserEntity.class));
 ⋮----
 void updateUser_WhenUserDoesNotExist_ShouldThrowNotFound() {
 ⋮----
@@ -1350,6 +2180,155 @@ assertThrows(ResponseStatusException.class, () ->
 userService.updateUser(99L, updateRequest),
 ⋮----
 verify(userRepository, never()).save(any());
+⋮----
+void getUserByEmail_ShouldReturnUser_WhenUserExist(){
+⋮----
+when(userRepository.getUserByEmail("test@example.com")).thenReturn(Optional.of(mockUser));
+⋮----
+Optional<User> user = userService.getUserByEmail("test@example.com");
+⋮----
+verify(userRepository, times(1)).getUserByEmail("test@example.com");
+assertTrue(user.isPresent());
+assertEquals(1L, user.get().getId());
+assertEquals("test@example.com", user.get().getEmail());
+⋮----
+void getUserByEmail_ShouldReturnEmpty_WhenUserDoesntExist(){
+⋮----
+when(userRepository.getUserByEmail("test@example.com")).thenReturn(Optional.empty());
+⋮----
+assertFalse(user.isPresent());
+</file>
+
+<file path="build.gradle">
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.4.2'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id "org.sonarqube" version "6.0.1.5171"
+	id 'jacoco'
+}
+
+group = 'fontys.sem3.individual'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+sonar {
+	properties {
+		property "sonar.projectKey", "Hattrickets"
+		property "sonar.projectName", "Hattrickets"
+		property "sonar.qualitygate.wait", true
+		property "sonar.host.url", "http://localhost:9000"
+		property "sonar.java.binaries", "build/classes"
+		property "sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/test/jacocoTestReport.xml"
+		property "sonar.token", System.getenv("SONAR_TOKEN")
+	}
+}
+
+jacocoTestReport {
+	reports {
+		xml.required = true
+		html.required = true
+	}
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.data:spring-data-jpa:3.4.3'
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	implementation 'com.mysql:mysql-connector-j:8.4.0'
+	implementation 'org.flywaydb:flyway-mysql:10.0.0'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'jakarta.persistence:jakarta.persistence-api:3.1.0'
+	implementation 'org.hibernate.orm:hibernate-core:6.3.1.Final'
+	testImplementation 'com.h2database:h2:2.2.224'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+	implementation 'com.google.api-client:google-api-client:2.2.0'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/controller/UserController.java">
+public class UserController {
+⋮----
+public ResponseEntity<User> getUser(@PathVariable(value = "id") final Long id) {
+final Optional<User> userOptional = userService.getUser(id);
+return userOptional.map(user -> ResponseEntity.ok().body(user)).orElseGet(() -> ResponseEntity.notFound().build());
+⋮----
+public ResponseEntity<CreateUserResponse> createUser(@RequestBody @Valid CreateUserRequest userRequest) {
+CreateUserResponse response = userService.createUser(userRequest);
+return ResponseEntity.status(HttpStatus.CREATED).body(response);
+⋮----
+public ResponseEntity<Void> updateUser(@PathVariable(value = "id") final Long id,
+⋮----
+userService.updateUser(id, userRequest);
+return ResponseEntity.noContent().build();
+⋮----
+public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest request) {
+String jwt = authService.login(request);
+⋮----
+return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+⋮----
+return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, getCookie(jwt).toString()).body(new AuthResponse(jwt));
+⋮----
+public ResponseEntity<AuthResponse> signup(@RequestBody SignupRequest request) {
+String jwt = authService.signup(request);
+⋮----
+public ResponseEntity<AuthResponse> googleLogin(@RequestBody String body) {
+String jwt = authService.googleLogin(body);
+⋮----
+public ResponseEntity<Long> isLoggedIn() {
+Long id = authService.isLoggedIn();
+⋮----
+return ResponseEntity.ok().body(id);
+⋮----
+public ResponseEntity<Void> logout() {
+return ResponseEntity.ok()
+.header(HttpHeaders.SET_COOKIE, authService.logout())
+.build();
+⋮----
+private ResponseCookie getCookie(String jwt){
+return authService.getCookie(jwt);
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/controller/MatchController.java">
+public class MatchController {
+⋮----
+public ResponseEntity<List<MatchResponse>> getUpComingMatches(@RequestParam int leagueId,
+⋮----
+List<MatchResponse> foundMatches = matchService.getUpcomingMatches(leagueId, season, limit);
+if (foundMatches.isEmpty()) {
+return ResponseEntity.notFound().build();
+⋮----
+return ResponseEntity.ok().body(foundMatches);
+⋮----
+public ResponseEntity<MatchResponse> getMatchById(@PathVariable Long matchId){
+return ResponseEntity.ok().body(matchService.getMatchById(matchId));
 </file>
 
 <file path=".gitlab-ci.yml">
@@ -1361,10 +2340,12 @@ variables:
   PROJECT_NAME: "HatTrickets"
   DOCKER_IMAGE: "git.fhict.nl/$(echo I512755 | tr '[:upper:]' '[:lower:]')/hattrickets"
   JAR_FILE: "build/libs/${PROJECT_NAME}-0.0.1-SNAPSHOT.jar"
+  GIT_DEPTH: 0
 
 stages:
   - build
   - test
+  - build-sonar
   - staging
   - deploy
 
@@ -1376,7 +2357,29 @@ build:
 test:
   stage: test
   script:
-    - ./gradlew test
+    - ./gradlew clean test jacocoTestReport
+
+
+build-sonar:
+  stage: build-sonar
+  cache:
+    policy: pull-push
+    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
+    paths:
+      - "${SONAR_USER_HOME}/cache"
+      - sonar-scanner/
+
+  script:
+    - ./gradlew build
+    - ./gradlew clean test jacocTestReport sonar
+  allow_failure: true
+
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == 'master'
+    - if: $CI_COMMIT_BRANCH == 'main'
+    - if: $CI_COMMIT_BRANCH == 'dev'
+
 staging:
   stage: staging
   script:

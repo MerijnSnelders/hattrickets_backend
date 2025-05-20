@@ -4,7 +4,6 @@ import fontys.sem3.individual.backend.domain.User;
 import fontys.sem3.individual.backend.domain.request.CreateUserRequest;
 import fontys.sem3.individual.backend.domain.request.UpdateUserRequest;
 import fontys.sem3.individual.backend.domain.response.CreateUserResponse;
-import fontys.sem3.individual.backend.persistence.entity.UserEntity;
 
 import java.util.Optional;
 
