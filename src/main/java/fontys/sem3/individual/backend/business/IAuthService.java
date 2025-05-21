@@ -8,7 +8,5 @@ public interface IAuthService {
     String login(AuthRequest request);
     String googleLogin(String token);
     String signup(SignupRequest request);
-    String logout();
-    ResponseCookie getCookie(String jwt);
     Long isLoggedIn();
 }

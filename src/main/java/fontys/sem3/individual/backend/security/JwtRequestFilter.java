@@ -65,6 +65,9 @@ public class JwtRequestFilter extends OncePerRequestFilter {
                 if ("token".equals(cookie.getName())) {
                     return cookie.getValue();
                 }
+                if ("JWT-SESSION".equals(cookie.getName())) {
+                    return cookie.getValue();
+                }
             }
         }
         return null;

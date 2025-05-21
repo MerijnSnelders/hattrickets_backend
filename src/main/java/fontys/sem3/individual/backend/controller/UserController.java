@@ -3,10 +3,7 @@ package fontys.sem3.individual.backend.controller;
 import fontys.sem3.individual.backend.business.IAuthService;
 import fontys.sem3.individual.backend.business.IUserService;
 import fontys.sem3.individual.backend.domain.User;
-import fontys.sem3.individual.backend.domain.request.AuthRequest;
-import fontys.sem3.individual.backend.domain.request.CreateUserRequest;
-import fontys.sem3.individual.backend.domain.request.SignupRequest;
-import fontys.sem3.individual.backend.domain.request.UpdateUserRequest;
+import fontys.sem3.individual.backend.domain.request.*;
 import fontys.sem3.individual.backend.domain.response.AuthResponse;
 import fontys.sem3.individual.backend.domain.response.CreateUserResponse;
 import jakarta.validation.Valid;
@@ -50,7 +47,7 @@ public class UserController {
         if (jwt == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, getCookie(jwt).toString()).body(new AuthResponse(jwt));
+        return ResponseEntity.ok(new AuthResponse(jwt));
     }
 
     @PostMapping("/signup")
@@ -59,16 +56,16 @@ public class UserController {
         if (jwt == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, getCookie(jwt).toString()).body(new AuthResponse(jwt));
+        return ResponseEntity.ok(new AuthResponse(jwt));
     }
 
     @PostMapping("/googleLogin")
-    public ResponseEntity<AuthResponse> googleLogin(@RequestBody String body) {
-        String jwt = authService.googleLogin(body);
+    public ResponseEntity<AuthResponse> googleLogin(@RequestBody GoogleLoginRequest request) {
+        String jwt = authService.googleLogin(request.getToken());
         if(jwt == null){
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, getCookie(jwt).toString()).body(new AuthResponse(jwt));
+        return ResponseEntity.ok(new AuthResponse(jwt));
     }
     @GetMapping("/isLoggedIn")
     public ResponseEntity<Long> isLoggedIn() {
@@ -79,16 +76,16 @@ public class UserController {
         return ResponseEntity.ok().body(id);
     }
 
-    @PostMapping("/logout")
-    public ResponseEntity<Void> logout() {
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, authService.logout())
-                .build();
-    }
-
-
-    private ResponseCookie getCookie(String jwt){
-        return authService.getCookie(jwt);
-    }
+//    @PostMapping("/logout")
+//    public ResponseEntity<Void> logout() {
+//        return ResponseEntity.ok()
+//                .header(HttpHeaders.SET_COOKIE, authService.logout())
+//                .build();
+//    }
+//
+//
+//    private ResponseCookie getCookie(String jwt){
+//        return authService.getCookie(jwt);
+//    }
 
 }

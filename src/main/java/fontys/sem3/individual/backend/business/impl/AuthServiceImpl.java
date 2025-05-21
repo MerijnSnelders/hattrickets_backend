@@ -79,11 +79,11 @@ public class AuthServiceImpl implements IAuthService {
 
         return this.login(AuthRequest.builder()
                 .email(email)
-                .password(password)
+                .password(request.getPassword())
                 .build());
     }
 
-    @Override
+   // @Override
     public String logout() {
         ResponseCookie deleteCookie = ResponseCookie.from(TOKEN, "")
                 .httpOnly(true)
@@ -95,14 +95,14 @@ public class AuthServiceImpl implements IAuthService {
         return deleteCookie.toString();
     }
 
-    @Override
+    //@Override
     public ResponseCookie getCookie(String jwt) {
         return ResponseCookie.from(TOKEN, jwt)
                 .httpOnly(true)
-                .secure(true) // alleen over HTTPS
+                .secure(false) // alleen over HTTPS
                 .path("/") // wordt bij elke request meegestuurd
                 .maxAge(Duration.ofHours(12))
-                .sameSite("Strict") // of "Lax", afhankelijk van je front-backend domeinen
+                .sameSite("Lax") // of "Lax", afhankelijk van je front-backend domeinen
                 .build();
     }
 
