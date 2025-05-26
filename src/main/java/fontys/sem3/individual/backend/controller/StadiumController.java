@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 //@CrossOrigin(origins = "http://localhost:5173")
 @RestController
-@RequestMapping("/stadiums")
+@RequestMapping("api/auth/stadiums")
 @AllArgsConstructor
 public class StadiumController {
     private final IStadiumService stadiumService;

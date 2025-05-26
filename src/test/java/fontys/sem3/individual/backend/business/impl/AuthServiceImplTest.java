@@ -51,7 +51,7 @@ class AuthServiceImplTest {
 
         when(userService.getUserByEmail("test@example.com")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("password", "encodedPassword")).thenReturn(true);
-        when(jwtUtil.generateToken("test@example.com", "USER")).thenReturn("jwt-token");
+        when(jwtUtil.generateToken(1L,"test@example.com", "USER")).thenReturn("jwt-token");
 
         // Act
         String result = authService.login(request);
@@ -97,7 +97,7 @@ class AuthServiceImplTest {
 
         when(googleTokenVerifier.verify("valid-token")).thenReturn(payload);
         when(userService.getUserByEmail("google@example.com")).thenReturn(Optional.of(user));
-        when(jwtUtil.generateToken("google@example.com", "USER")).thenReturn("jwt-token");
+        when(jwtUtil.generateToken(1L,"google@example.com", "USER")).thenReturn("jwt-token");
 
         // Act
         String result = authService.googleLogin("valid-token");
@@ -115,7 +115,7 @@ class AuthServiceImplTest {
         when(googleTokenVerifier.verify("valid-token")).thenReturn(payload);
         when(userService.getUserByEmail("newuser@example.com")).thenReturn(Optional.empty())
                 .thenReturn(Optional.of(new User(1L, "newuser@example.com", null, Role.USER)));
-        when(jwtUtil.generateToken("newuser@example.com", "USER")).thenReturn("jwt-token");
+        when(jwtUtil.generateToken(1L,"newuser@example.com", "USER")).thenReturn("jwt-token");
 
         // Act
         String result = authService.googleLogin("valid-token");
@@ -146,7 +146,7 @@ class AuthServiceImplTest {
 
         when(passwordEncoder.matches(anyString(), anyString())).thenReturn(true);
         when(userService.getUserByEmail("signup@example.com")).thenReturn(Optional.empty()).thenReturn(Optional.of(user));
-        when(jwtUtil.generateToken("signup@example.com", "USER")).thenReturn("jwt-token");
+        when(jwtUtil.generateToken(1L, "signup@example.com", "USER")).thenReturn("jwt-token");
 
         // Act
         String token = authService.signup(request);

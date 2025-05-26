@@ -39,7 +39,7 @@ public class AuthServiceImpl implements IAuthService {
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             return null;
         }
-        return jwtUtil.generateToken(user.getEmail(), user.getRole().toString());
+        return jwtUtil.generateToken(user.getId(), user.getEmail(), user.getRole().toString());
     }
 
     @Override
@@ -60,7 +60,7 @@ public class AuthServiceImpl implements IAuthService {
             return userService.getUserByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User not found"));
         });
 
-        return jwtUtil.generateToken(user.getEmail(), user.getRole().toString());
+        return jwtUtil.generateToken(user.getId(), user.getEmail(), user.getRole().toString());
     }
 
     @Override

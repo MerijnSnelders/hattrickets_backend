@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/teams")
+@RequestMapping("api/auth/teams")
 @AllArgsConstructor
 public class TeamController {
     private final ITeamService teamApiService;

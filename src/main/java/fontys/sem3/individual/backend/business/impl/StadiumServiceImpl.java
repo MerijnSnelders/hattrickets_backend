@@ -58,7 +58,19 @@ public class StadiumServiceImpl implements IStadiumService {
 
     @Override
     public void saveStadium(StadiumEntity stadium) {
-        stadiumRepository.save(stadium);
+        if(stadium.getImage().isEmpty()) {
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("x-apisports-key", apiKey);
+            headers.set("x-rapidapi-host", "v3.football.api-sports.io");
+            HttpEntity<String> entity = new HttpEntity<>(headers);
+            String url = String.format("%s?id=%s", API_URL, stadium.getApiId());
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
+            stadiumRepository.save(parseStadium(extractStadiums(response.getBody()).get(0)));
+        }
+        else{
+            stadiumRepository.save(stadium);
+        }
+
     }
 
     @Override
@@ -121,6 +133,15 @@ public class StadiumServiceImpl implements IStadiumService {
                 .name(stadiumEntity.getName())
                 .capacity(stadiumEntity.getCapacity())
                 .image(stadiumEntity.getImage())
+                .build();
+    }
+    private StadiumEntity parseStadium(Stadium stadium) {
+        return StadiumEntity.builder()
+                .id(stadium.getId())
+                .apiId(stadium.getApiId())
+                .name(stadium.getName())
+                .capacity(stadium.getCapacity())
+                .image(stadium.getImage())
                 .build();
     }
 }

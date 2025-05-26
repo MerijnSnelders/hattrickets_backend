@@ -16,9 +16,10 @@ import java.util.UUID;
 public class JwtUtil {
     private static final Key SECRET_KEY = Keys.hmacShaKeyFor("RonaldoIsTheGoatSIUUUUUU12345678".getBytes(StandardCharsets.UTF_8));
 
-    public String generateToken(String userEmail, String role) {
+    public String generateToken(Long id, String userEmail, String role) {
         return Jwts.builder()
                 .setId(UUID.randomUUID().toString())
+                .claim("userId", id)
                 .claim("role", role)
                 .setSubject(userEmail)
                 .setIssuedAt(new Date())

@@ -15,16 +15,21 @@ import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
 import fontys.sem3.individual.backend.persistence.entity.StadiumEntity;
 import fontys.sem3.individual.backend.persistence.entity.TeamEntity;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -97,7 +102,14 @@ public class MatchServiceImpl implements IMatchService {
                 }
                 else{
                     // problem with match id not showing
-                    matchResponseList.add(buildMatchResponse(optionalMatch.get()));
+                    MatchEntity match = optionalMatch.get();
+                            // home team
+                    checkHomeTeam(match);
+                    // away team
+                    checkAwayTeam(match);
+                    // stadium
+                    checkStadium(match);
+                    matchResponseList.add(buildMatchResponse(match));
                 }
             }
         }
@@ -106,6 +118,23 @@ public class MatchServiceImpl implements IMatchService {
         }
 
         return matchResponseList;
+    }
+
+    @Override
+    public Page<MatchResponse> getAllMatches(Pageable pageable) {
+        Page<MatchEntity> page = matchRepository.findAll(pageable);
+
+        List<MatchResponse> responses = page.stream().map(this::buildMatchResponse).toList();
+        return new PageImpl<>(responses, pageable, page.getTotalElements());
+    }
+
+    @Override
+    public Page<MatchResponse> filterMatches(String teamName, String stadiumName, LocalDate matchDate, Pageable pageable) {
+        Page<MatchEntity> matches = matchRepository.filterMatches(teamName, stadiumName, matchDate, pageable);
+
+        List<MatchResponse> response = matches.stream().map(this::buildMatchResponse).toList();
+
+        return new PageImpl<>(response, pageable, matches.getTotalElements());
     }
 
 
