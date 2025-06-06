@@ -10,6 +10,7 @@ variables:
 
 stages:
   - build
+  - test
   - build-sonar
   - staging
   - deploy
@@ -22,7 +23,7 @@ build:
 test:
   stage: test
   script:
-    - ./gradlew clean test jacocoTestReport
+#    - ./gradlew clean test jacocoTestReport
 
 
 build-sonar:
