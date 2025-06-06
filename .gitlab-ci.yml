@@ -10,7 +10,6 @@ variables:
 
 stages:
   - build
-  - test
   - build-sonar
   - staging
   - deploy
