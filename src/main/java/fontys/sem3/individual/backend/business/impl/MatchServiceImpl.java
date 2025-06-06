@@ -3,6 +3,7 @@ package fontys.sem3.individual.backend.business.impl;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fontys.sem3.individual.backend.business.IMatchService;
+import fontys.sem3.individual.backend.business.ISeatService;
 import fontys.sem3.individual.backend.business.IStadiumService;
 import fontys.sem3.individual.backend.business.ITeamService;
 import fontys.sem3.individual.backend.domain.Stadium;
@@ -19,6 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.*;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
@@ -37,15 +39,18 @@ public class MatchServiceImpl implements IMatchService {
     public MatchServiceImpl(IMatchRepository matchRepository,
                             ITeamService teamService,
                             IStadiumService stadiumService,
+                            ISeatService seatService,
                             RestTemplate restTemplate) {
         this.matchRepository = matchRepository;
         this.teamService = teamService;
         this.stadiumService = stadiumService;
+        this.seatService = seatService;
         this.restTemplate = restTemplate;
     }
     private IMatchRepository matchRepository;
     private ITeamService teamService;
     private IStadiumService stadiumService;
+    private ISeatService seatService;
     private final RestTemplate restTemplate;
     private static final String API_URL = "https://v3.football.api-sports.io/fixtures";
     @Value("${API_KEY:DEFAULT_KEY}")
@@ -68,6 +73,7 @@ public class MatchServiceImpl implements IMatchService {
 
         return buildMatchResponse(foundMatch);
     }
+
 
     @Override
     public List<MatchResponse> getUpcomingMatches(int leagueId, int season, int limit) {
@@ -98,6 +104,7 @@ public class MatchServiceImpl implements IMatchService {
                     // stadium
                     checkStadium(match);
                     matchRepository.save(match);
+                    seatService.generateSeatsForMatch(matchRepository.getMatchByApiId(fixture.get(FIXTURE).get("id").asLong()).get());
                     matchResponseList.add(buildMatchResponse(match));
                 }
                 else{
@@ -109,6 +116,7 @@ public class MatchServiceImpl implements IMatchService {
                     checkAwayTeam(match);
                     // stadium
                     checkStadium(match);
+                    seatService.generateSeatsForMatch(match);
                     matchResponseList.add(buildMatchResponse(match));
                 }
             }

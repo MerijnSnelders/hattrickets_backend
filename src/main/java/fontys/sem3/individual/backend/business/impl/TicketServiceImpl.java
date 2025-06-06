@@ -7,11 +7,9 @@ import fontys.sem3.individual.backend.domain.User;
 import fontys.sem3.individual.backend.domain.request.BuyTicketRequest;
 import fontys.sem3.individual.backend.domain.response.BuyTicketResponse;
 import fontys.sem3.individual.backend.persistence.IMatchRepository;
+import fontys.sem3.individual.backend.persistence.ISeatRepository;
 import fontys.sem3.individual.backend.persistence.ITicketRepository;
-import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
-import fontys.sem3.individual.backend.persistence.entity.RoleEntity;
-import fontys.sem3.individual.backend.persistence.entity.TicketEntity;
-import fontys.sem3.individual.backend.persistence.entity.UserEntity;
+import fontys.sem3.individual.backend.persistence.entity.*;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -28,6 +26,7 @@ public class TicketServiceImpl implements ITicketService {
 
     private ITicketRepository ticketRepository;
     private IUserService userService;
+    private ISeatRepository seatRepository;
     private IMatchRepository matchRepository;
     @Override
     @Transactional
@@ -58,6 +57,10 @@ public class TicketServiceImpl implements ITicketService {
         ticketEntity.setMatch(match);
 
         Long ticketId = ticketRepository.save(ticketEntity).getId();
+        SeatEntity seat = seatRepository.findByMatchIdAndSeatNumber(match.getId(), buyTicketRequest.getSeatNumber())
+                .orElseThrow(() -> new IllegalArgumentException("Seat not found"));
+        seat.setTicket(ticketEntity);
+        seatRepository.save(seat);
         return BuyTicketResponse.builder()
                 .id(ticketId)
                 .build();

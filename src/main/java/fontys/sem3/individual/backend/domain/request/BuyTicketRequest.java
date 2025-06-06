@@ -23,4 +23,6 @@ public class BuyTicketRequest {
     @NotNull
     @Positive
     private BigDecimal price;
+    @NotNull
+    private String seatNumber;
 }
