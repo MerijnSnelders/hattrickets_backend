@@ -11,8 +11,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Seat {
     private Long id;
-    private Match matchId;
-    private String seatNumber;
+    private Match match;
+    private String row;
+    private int seatIndex;
     private boolean isReserved;
     private Ticket ticket;
 }

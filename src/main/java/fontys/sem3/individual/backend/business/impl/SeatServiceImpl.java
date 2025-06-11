@@ -2,20 +2,29 @@ package fontys.sem3.individual.backend.business.impl;
 
 import fontys.sem3.individual.backend.business.ISeatService;
 import fontys.sem3.individual.backend.domain.Match;
+import fontys.sem3.individual.backend.domain.Seat;
+import fontys.sem3.individual.backend.domain.Ticket;
+import fontys.sem3.individual.backend.domain.response.GetSeatsResponse;
 import fontys.sem3.individual.backend.persistence.ISeatRepository;
 import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
 import fontys.sem3.individual.backend.persistence.entity.SeatEntity;
 import fontys.sem3.individual.backend.persistence.entity.StadiumEntity;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.*;
 
 @Service
 @AllArgsConstructor
 public class SeatServiceImpl implements ISeatService {
     ISeatRepository seatRepository;
+    private final ConcurrentMap<String, Long> seatSelectionMap = new ConcurrentHashMap<>();
+    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
 
     @Override
     public void generateSeatsForMatch(MatchEntity match) {
@@ -25,7 +34,8 @@ public class SeatServiceImpl implements ISeatService {
         }
 
         if (!seatRepository.findByMatchId(match.getId()).isEmpty()) {
-            throw new IllegalStateException("Seats already generated for this match");
+            return;
+          //  throw new IllegalStateException("Seats already generated for this match");
         }
         long capacity = stadium.getCapacity();
         int seatsPerRow = 3200; // A1–A3200
@@ -39,15 +49,89 @@ public class SeatServiceImpl implements ISeatService {
                 long seatIndex = rowIndex * seatsPerRow + seatNum;
                 if (seatIndex > capacity) break;
 
-                String seatCode = rowLetter + String.valueOf(seatNum);
+                //String seatCode = rowLetter + String.valueOf(seatNum);
                 seats.add(SeatEntity.builder()
                         .match(match)
-                        .seatNumber(seatCode)
+                        .row(String.valueOf(rowLetter))
+                        .seatIndex(seatNum)
                         .isReserved(false)
                         .build());
             }
         }
-
         seatRepository.saveAll(seats);
+    }
+
+    @Override
+    public Page<GetSeatsResponse> getSeatsForMatch(Long matchId, String row, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<SeatEntity> entities = (row != null && !row.isEmpty())
+                ? seatRepository.findByMatch_IdAndRow(matchId, row, pageable)
+                : seatRepository.findByMatch_Id(matchId, pageable);
+
+        return entities.map(this::buildSeatsResponse);
+    }
+
+    public boolean isSeatSelected(Long matchId, String row, int seatIndex) {
+        // Bijvoorbeeld: check in een Map of cache
+        return seatSelectionMap.containsKey(matchId + "-" + row + "-" + seatIndex);
+    }
+
+    public Long getSelectingUserId(Long matchId, String row, int seatIndex) {
+        return seatSelectionMap.get(matchId + "-" + row + "-" + seatIndex);
+    }
+
+
+    private String getSeatKey(Long matchId, String row, int seatIndex) {
+        return matchId + "-" + row + "-" + seatIndex;
+    }
+
+    public void selectSeatTemporarily(Long matchId, String row, int seatIndex, Long userId) {
+        String key = getSeatKey(matchId, row, seatIndex);
+        Long current = seatSelectionMap.get(key);
+        if(current == null || current.equals(userId)) {
+        seatSelectionMap.put(key, userId);
+
+        // Plan automatische vrijgave na 2 minuten
+        scheduler.schedule(() -> {
+            Long currentUserId = seatSelectionMap.get(key);
+            if (currentUserId != null && currentUserId.equals(userId)) {
+                seatSelectionMap.remove(key);
+                System.out.println("⏱️ Stoel automatisch vrijgegeven: " + key);
+            }
+        }, 2, TimeUnit.MINUTES);
+    }
+    else{
+            System.out.println("⛔ Stoel al bezet door andere gebruiker: " + key);
+        }
+    }
+
+
+    public void releaseSeat(Long matchId, String row, int seatIndex, Long userId) {
+        String key = getSeatKey(matchId, row, seatIndex);
+        Long currentUserId = seatSelectionMap.get(key);
+        if (currentUserId != null && currentUserId.equals(userId)) {
+            seatSelectionMap.remove(key);
+            System.out.println("❌ Stoel vrijgegeven door gebruiker: " + key);
+        }
+    }
+    private GetSeatsResponse buildSeatsResponse(SeatEntity seat) {
+        String key = getSeatKey(seat.getMatch().getId(), seat.getRow(), seat.getSeatIndex());
+        boolean isSelected = seatSelectionMap.containsKey(key);
+        Long selectingUserId = seatSelectionMap.get(key);
+        return GetSeatsResponse.builder()
+                .seat(Seat.builder()
+                        .id(seat.getId())
+                        .row(seat.getRow())
+                        .seatIndex(seat.getSeatIndex())
+                        .isReserved(seat.isReserved())
+                        .match(Match.builder()
+                                .id(seat.getMatch().getId())
+                                .apiId(seat.getMatch().getApiId())
+                                .build())
+                        .build())
+                .isSelected(isSelected)
+                .selectingUserId(selectingUserId)
+                .build();
     }
 }

@@ -20,9 +20,13 @@ public class SeatEntity {
     @ManyToOne(optional = false)
     @JoinColumn(name = "match_id")
     private MatchEntity match;
-    private String seatNumber;
+    @Column(name = "is_reserved")
     private boolean isReserved;
     @ManyToOne()
     @JoinColumn(name = "ticket_id")
     private TicketEntity ticket;
+    @Column(name = "seat_row")
+    private String row;
+    @Column(name = "seat_index")
+    private int seatIndex;
 }

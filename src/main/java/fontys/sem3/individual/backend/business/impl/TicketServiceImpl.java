@@ -53,14 +53,19 @@ public class TicketServiceImpl implements ITicketService {
         Long currentSold = match.getSoldTickets() != null ? match.getSoldTickets() : 0L;
         match.setSoldTickets(currentSold + 1);
 
-        matchRepository.save(match);
+
         ticketEntity.setMatch(match);
 
         Long ticketId = ticketRepository.save(ticketEntity).getId();
-        SeatEntity seat = seatRepository.findByMatchIdAndSeatNumber(match.getId(), buyTicketRequest.getSeatNumber())
+        SeatEntity seat = seatRepository.findByMatch_IdAndRowAndSeatIndex(match.getId(), buyTicketRequest.getRow(), buyTicketRequest.getSeatIndex())
                 .orElseThrow(() -> new IllegalArgumentException("Seat not found"));
+        if(seat.isReserved()){
+            throw new IllegalStateException("Seat is reserved");
+        }
         seat.setTicket(ticketEntity);
+        seat.setReserved(true);
         seatRepository.save(seat);
+        matchRepository.save(match);
         return BuyTicketResponse.builder()
                 .id(ticketId)
                 .build();

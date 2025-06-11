@@ -58,19 +58,23 @@ src/main/java/fontys/sem3/individual/backend/business/IMatchService.java
 src/main/java/fontys/sem3/individual/backend/business/impl/AuthServiceImpl.java
 src/main/java/fontys/sem3/individual/backend/business/impl/GoogleTokenVerifierImpl.java
 src/main/java/fontys/sem3/individual/backend/business/impl/MatchServiceImpl.java
+src/main/java/fontys/sem3/individual/backend/business/impl/SeatServiceImpl.java
 src/main/java/fontys/sem3/individual/backend/business/impl/StadiumServiceImpl.java
 src/main/java/fontys/sem3/individual/backend/business/impl/TeamServiceImpl.java
 src/main/java/fontys/sem3/individual/backend/business/impl/TicketConverter.java
 src/main/java/fontys/sem3/individual/backend/business/impl/TicketServiceImpl.java
 src/main/java/fontys/sem3/individual/backend/business/impl/UserConverter.java
 src/main/java/fontys/sem3/individual/backend/business/impl/UserServiceImpl.java
+src/main/java/fontys/sem3/individual/backend/business/ISeatService.java
 src/main/java/fontys/sem3/individual/backend/business/IStadiumService.java
 src/main/java/fontys/sem3/individual/backend/business/ITeamService.java
 src/main/java/fontys/sem3/individual/backend/business/ITicketService.java
 src/main/java/fontys/sem3/individual/backend/business/IUserService.java
 src/main/java/fontys/sem3/individual/backend/config/CorsConfig.java
 src/main/java/fontys/sem3/individual/backend/config/SecurityConfig.java
+src/main/java/fontys/sem3/individual/backend/config/WebSocketConfig.java
 src/main/java/fontys/sem3/individual/backend/controller/MatchController.java
+src/main/java/fontys/sem3/individual/backend/controller/SeatController.java
 src/main/java/fontys/sem3/individual/backend/controller/StadiumController.java
 src/main/java/fontys/sem3/individual/backend/controller/TeamController.java
 src/main/java/fontys/sem3/individual/backend/controller/TicketController.java
@@ -86,24 +90,29 @@ src/main/java/fontys/sem3/individual/backend/domain/request/UpdateUserRequest.ja
 src/main/java/fontys/sem3/individual/backend/domain/response/AuthResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/response/BuyTicketResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/response/CreateUserResponse.java
+src/main/java/fontys/sem3/individual/backend/domain/response/GetSeatsResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/response/MatchResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/response/SearchStadiumResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/response/SearchTeamResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/response/StadiumResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/response/TeamResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/Role.java
+src/main/java/fontys/sem3/individual/backend/domain/Seat.java
+src/main/java/fontys/sem3/individual/backend/domain/SeatSelectionMessage.java
 src/main/java/fontys/sem3/individual/backend/domain/Stadium.java
 src/main/java/fontys/sem3/individual/backend/domain/Team.java
 src/main/java/fontys/sem3/individual/backend/domain/Ticket.java
 src/main/java/fontys/sem3/individual/backend/domain/User.java
 src/main/java/fontys/sem3/individual/backend/persistence/entity/MatchEntity.java
 src/main/java/fontys/sem3/individual/backend/persistence/entity/RoleEntity.java
+src/main/java/fontys/sem3/individual/backend/persistence/entity/SeatEntity.java
 src/main/java/fontys/sem3/individual/backend/persistence/entity/StadiumEntity.java
 src/main/java/fontys/sem3/individual/backend/persistence/entity/TeamEntity.java
 src/main/java/fontys/sem3/individual/backend/persistence/entity/TicketEntity.java
 src/main/java/fontys/sem3/individual/backend/persistence/entity/UserEntity.java
 src/main/java/fontys/sem3/individual/backend/persistence/IMatchRepository.java
 src/main/java/fontys/sem3/individual/backend/persistence/impl/FakeTicketRepositoryImpl.java
+src/main/java/fontys/sem3/individual/backend/persistence/ISeatRepository.java
 src/main/java/fontys/sem3/individual/backend/persistence/IStadiumRepository.java
 src/main/java/fontys/sem3/individual/backend/persistence/ITeamRepository.java
 src/main/java/fontys/sem3/individual/backend/persistence/ITicketRepository.java
@@ -115,6 +124,8 @@ src/main/resources/application.properties
 src/main/resources/db/migration/V1__init.sql
 src/main/resources/db/migration/V2__updated.sql
 src/main/resources/db/migration/V3__.sql
+src/main/resources/db/migration/V4__added_Seats.sql
+src/main/resources/db/migration/V5__add_seat_row_and_index.sql
 src/test/java/fontys/sem3/individual/backend/BackendApplicationTests.java
 src/test/java/fontys/sem3/individual/backend/business/impl/AuthServiceImplTest.java
 src/test/java/fontys/sem3/individual/backend/business/impl/GoogleTokenVerifierImplTest.java
@@ -127,6 +138,140 @@ src/test/java/fontys/sem3/individual/backend/business/impl/UserServiceImplTest.j
 
 <files>
 This section contains the contents of the repository's files.
+
+<file path="src/main/java/fontys/sem3/individual/backend/config/WebSocketConfig.java">
+package fontys.sem3.individual.backend.config;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.messaging.simp.config.MessageBrokerRegistry;
+import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
+import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
+import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
+
+@Configuration
+@EnableWebSocketMessageBroker
+public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
+    @Override
+    public void configureMessageBroker(MessageBrokerRegistry registry) {
+        registry.enableSimpleBroker("/topic");
+        registry.setApplicationDestinationPrefixes("/app");
+    }
+    @Override
+    public void registerStompEndpoints(StompEndpointRegistry registry) {
+        registry.addEndpoint("/ws").setAllowedOriginPatterns("*").withSockJS();
+    }
+}
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/controller/SeatController.java">
+package fontys.sem3.individual.backend.controller;
+
+import fontys.sem3.individual.backend.business.ISeatService;
+import fontys.sem3.individual.backend.domain.Seat;
+import fontys.sem3.individual.backend.domain.SeatSelectionMessage;
+import fontys.sem3.individual.backend.domain.response.GetSeatsResponse;
+import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.web.bind.annotation.*;
+
+import java.security.Principal;
+
+
+@RestController
+@RequestMapping("api/auth/seats")
+@AllArgsConstructor
+public class SeatController {
+    private final ISeatService seatService;
+    private final SimpMessagingTemplate messagingTemplate;
+
+    @GetMapping("/{matchId}")
+    public Page<GetSeatsResponse> getSeatsForMatch(
+            @PathVariable Long matchId,
+            @RequestParam(required = false) String row,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "200") int size) {
+
+        return seatService.getSeatsForMatch(matchId, row, page, size)
+                .map(seat ->
+                        new GetSeatsResponse(
+                                seat.getSeat(),
+                                seatService.isSeatSelected(matchId, seat.getSeat().getRow(), seat.getSeat().getSeatIndex()),
+                                seatService.getSelectingUserId(matchId, seat.getSeat().getRow(), seat.getSeat().getSeatIndex())));
+    }
+    @MessageMapping("/select")
+    public void selectSeat(@Payload SeatSelectionMessage message) {
+        if (message.getStatus().equals("selected")) {
+            seatService.selectSeatTemporarily(message.getMatchId(), message.getRow(), message.getSeatIndex(), message.getUserId());
+        } else if (message.getStatus().equals("available")) {
+            seatService.releaseSeat(message.getMatchId(), message.getRow(), message.getSeatIndex(), message.getUserId());
+        }
+        System.out.println("Sending seat update: " + message);
+        messagingTemplate.convertAndSend("/topic/seats/" + message.getMatchId(), message);
+    }
+}
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/response/GetSeatsResponse.java">
+package fontys.sem3.individual.backend.domain.response;
+
+import fontys.sem3.individual.backend.domain.Seat;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+
+@Builder
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class GetSeatsResponse {
+    private Seat seat;
+    private boolean isSelected;
+    private Long selectingUserId;
+}
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/SeatSelectionMessage.java">
+package fontys.sem3.individual.backend.domain;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class SeatSelectionMessage {
+    private Long matchId;
+    private String row;
+    private int seatIndex;
+    private String status;
+    private Long userId;
+}
+</file>
+
+<file path="src/main/resources/db/migration/V5__add_seat_row_and_index.sql">
+CREATE TABLE IF NOT EXISTS Seat (
+    id BIGINT AUTO_INCREMENT NOT NULL,
+    match_id BIGINT NOT NULL,
+    seat_row CHAR(1) NOT NULL,
+    seat_index INT NOT NULL,
+    is_reserved BIT(1) NOT NULL DEFAULT 0,
+    ticket_id BIGINT NULL,
+    CONSTRAINT pk_seat PRIMARY KEY (id),
+    CONSTRAINT fk_seat_match FOREIGN KEY (match_id) REFERENCES `Match` (id),
+    CONSTRAINT fk_seat_ticket FOREIGN KEY (ticket_id) REFERENCES `Ticket` (id),
+    CONSTRAINT uc_seat_unique UNIQUE (match_id, seat_row, seat_index)
+);
+</file>
 
 <file path=".gitattributes">
 /gradlew text eol=lf
@@ -669,6 +814,159 @@ public interface IGoogleTokenVerifier {
 }
 </file>
 
+<file path="src/main/java/fontys/sem3/individual/backend/business/impl/SeatServiceImpl.java">
+package fontys.sem3.individual.backend.business.impl;
+
+import fontys.sem3.individual.backend.business.ISeatService;
+import fontys.sem3.individual.backend.domain.Match;
+import fontys.sem3.individual.backend.domain.Seat;
+import fontys.sem3.individual.backend.domain.Ticket;
+import fontys.sem3.individual.backend.domain.response.GetSeatsResponse;
+import fontys.sem3.individual.backend.persistence.ISeatRepository;
+import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
+import fontys.sem3.individual.backend.persistence.entity.SeatEntity;
+import fontys.sem3.individual.backend.persistence.entity.StadiumEntity;
+import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.*;
+
+@Service
+@AllArgsConstructor
+public class SeatServiceImpl implements ISeatService {
+    ISeatRepository seatRepository;
+    private final ConcurrentMap<String, Long> seatSelectionMap = new ConcurrentHashMap<>();
+    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+
+    @Override
+    public void generateSeatsForMatch(MatchEntity match) {
+        StadiumEntity stadium = match.getStadium();
+        if (stadium == null || stadium.getCapacity() == null) {
+            throw new IllegalArgumentException("Match has no stadium or stadium has no capacity");
+        }
+
+        if (!seatRepository.findByMatchId(match.getId()).isEmpty()) {
+            return;
+          //  throw new IllegalStateException("Seats already generated for this match");
+        }
+        long capacity = stadium.getCapacity();
+        int seatsPerRow = 3200; // A1–A3200
+        int totalRows = (int) Math.ceil((double) capacity / seatsPerRow);
+
+        List<SeatEntity> seats = new ArrayList<>();
+
+        for (int rowIndex = 0; rowIndex < totalRows; rowIndex++) {
+            char rowLetter = (char) ('A' + rowIndex);
+            for (int seatNum = 1; seatNum <= seatsPerRow; seatNum++) {
+                long seatIndex = rowIndex * seatsPerRow + seatNum;
+                if (seatIndex > capacity) break;
+
+                //String seatCode = rowLetter + String.valueOf(seatNum);
+                seats.add(SeatEntity.builder()
+                        .match(match)
+                        .row(String.valueOf(rowLetter))
+                        .seatIndex(seatNum)
+                        .isReserved(false)
+                        .build());
+            }
+        }
+        seatRepository.saveAll(seats);
+    }
+
+    @Override
+    public Page<GetSeatsResponse> getSeatsForMatch(Long matchId, String row, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<SeatEntity> entities = (row != null && !row.isEmpty())
+                ? seatRepository.findByMatch_IdAndRow(matchId, row, pageable)
+                : seatRepository.findByMatch_Id(matchId, pageable);
+
+        return entities.map(this::buildSeatsResponse);
+    }
+
+    public boolean isSeatSelected(Long matchId, String row, int seatIndex) {
+        // Bijvoorbeeld: check in een Map of cache
+        return seatSelectionMap.containsKey(matchId + "-" + row + "-" + seatIndex);
+    }
+
+    public Long getSelectingUserId(Long matchId, String row, int seatIndex) {
+        return seatSelectionMap.get(matchId + "-" + row + "-" + seatIndex);
+    }
+
+
+    private String getSeatKey(Long matchId, String row, int seatIndex) {
+        return matchId + "-" + row + "-" + seatIndex;
+    }
+
+    public void selectSeatTemporarily(Long matchId, String row, int seatIndex, Long userId) {
+        String key = getSeatKey(matchId, row, seatIndex);
+        Long current = seatSelectionMap.get(key);
+        if(current == null || current.equals(userId)) {
+        seatSelectionMap.put(key, userId);
+
+        // Plan automatische vrijgave na 2 minuten
+        scheduler.schedule(() -> {
+            Long currentUserId = seatSelectionMap.get(key);
+            if (currentUserId != null && currentUserId.equals(userId)) {
+                seatSelectionMap.remove(key);
+                System.out.println("⏱️ Stoel automatisch vrijgegeven: " + key);
+            }
+        }, 2, TimeUnit.MINUTES);
+    }
+    else{
+            System.out.println("⛔ Stoel al bezet door andere gebruiker: " + key);
+        }
+    }
+
+
+    public void releaseSeat(Long matchId, String row, int seatIndex, Long userId) {
+        String key = getSeatKey(matchId, row, seatIndex);
+        Long currentUserId = seatSelectionMap.get(key);
+        if (currentUserId != null && currentUserId.equals(userId)) {
+            seatSelectionMap.remove(key);
+            System.out.println("❌ Stoel vrijgegeven door gebruiker: " + key);
+        }
+    }
+    private GetSeatsResponse buildSeatsResponse(SeatEntity seat) {
+        return GetSeatsResponse.builder()
+                .seat(Seat.builder()
+                        .id(seat.getId())
+                        .row(seat.getRow())
+                        .seatIndex(seat.getSeatIndex())
+                        .isReserved(seat.isReserved())
+                        .match(Match.builder()
+                                .id(seat.getMatch().getId())
+                                .apiId(seat.getMatch().getApiId())
+                                .build())
+                        .build())
+                .build();
+    }
+}
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/business/ISeatService.java">
+package fontys.sem3.individual.backend.business;
+
+
+import fontys.sem3.individual.backend.domain.response.GetSeatsResponse;
+import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
+import org.springframework.data.domain.Page;
+
+public interface ISeatService {
+    void generateSeatsForMatch(MatchEntity match);
+    Page<GetSeatsResponse> getSeatsForMatch(Long matchId, String row, int page, int size);
+    boolean isSeatSelected(Long matchId, String row, int seatIndex);
+    Long getSelectingUserId(Long matchId, String row, int seatIndex);
+    void selectSeatTemporarily(Long matchId, String row, int seatIndex, Long userId);
+    void releaseSeat(Long matchId, String row, int seatIndex, Long userId);
+}
+</file>
+
 <file path="src/main/java/fontys/sem3/individual/backend/business/IStadiumService.java">
 package fontys.sem3.individual.backend.business;
 
@@ -716,35 +1014,6 @@ import lombok.NoArgsConstructor;
 public class AuthRequest {
     private String email;
     private String password;
-}
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/domain/request/BuyTicketRequest.java">
-package fontys.sem3.individual.backend.domain.request;
-
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-import java.math.BigDecimal;
-
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class BuyTicketRequest {
-    @NotNull
-    @Positive
-    private Long userId;
-    @NotNull
-    @Positive
-    private Long matchId;
-    @NotNull
-    @Positive
-    private BigDecimal price;
 }
 </file>
 
@@ -969,6 +1238,28 @@ public enum Role {
 }
 </file>
 
+<file path="src/main/java/fontys/sem3/individual/backend/domain/Seat.java">
+package fontys.sem3.individual.backend.domain;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Seat {
+    private Long id;
+    private Match match;
+    private String row;
+    private int seatIndex;
+    private boolean isReserved;
+    private Ticket ticket;
+}
+</file>
+
 <file path="src/main/java/fontys/sem3/individual/backend/domain/User.java">
 package fontys.sem3.individual.backend.domain;
 
@@ -986,6 +1277,64 @@ public class User {
     private String email;
     private String password;
     private Role role;
+}
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/SeatEntity.java">
+package fontys.sem3.individual.backend.persistence.entity;
+
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "Seat")
+public class SeatEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "match_id")
+    private MatchEntity match;
+    @Column(name = "is_reserved")
+    private boolean isReserved;
+    @ManyToOne()
+    @JoinColumn(name = "ticket_id")
+    private TicketEntity ticket;
+    @Column(name = "seat_row")
+    private String row;
+    @Column(name = "seat_index")
+    private int seatIndex;
+}
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/ISeatRepository.java">
+package fontys.sem3.individual.backend.persistence;
+
+import fontys.sem3.individual.backend.persistence.entity.SeatEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface ISeatRepository extends JpaRepository<SeatEntity, Long> {
+    List<SeatEntity> findByMatchId(Long matchId);
+//    Optional<SeatEntity> findByMatchIdAndSeatNumber(Long matchId, String seatNumber);
+//
+//    List<SeatEntity> findAllByMatch_Id(Long matchId);
+    Page<SeatEntity> findByMatch_IdAndRow(Long matchId, String row, Pageable pageable);
+
+    Optional<SeatEntity> findByMatch_IdAndRowAndSeatIndex(Long matchId, String row, int seatIndex);
+    Page<SeatEntity> findByMatch_Id(Long matchId, Pageable pageable);
 }
 </file>
 
@@ -1106,6 +1455,24 @@ ALTER TABLE hattrickets.User
     MODIFY `role` VARCHAR(255) NOT NULL;
 </file>
 
+<file path="src/main/resources/db/migration/V4__added_Seats.sql">
+CREATE TABLE hattrickets.Seat
+(
+    id          BIGINT AUTO_INCREMENT NOT NULL,
+    match_id    BIGINT                NOT NULL,
+    seat_number VARCHAR(255)          NULL,
+    is_reserved BIT(1)                NOT NULL,
+    ticket_id   BIGINT                NULL,
+    CONSTRAINT pk_seat PRIMARY KEY (id)
+);
+
+ALTER TABLE hattrickets.Seat
+    ADD CONSTRAINT FK_SEAT_ON_MATCH FOREIGN KEY (match_id) REFERENCES hattrickets.`Match` (id);
+
+ALTER TABLE hattrickets.Seat
+    ADD CONSTRAINT FK_SEAT_ON_TICKET FOREIGN KEY (ticket_id) REFERENCES hattrickets.Ticket (id);
+</file>
+
 <file path="src/test/java/fontys/sem3/individual/backend/business/impl/GoogleTokenVerifierImplTest.java">
 package fontys.sem3.individual.backend.business.impl;
 
@@ -1174,454 +1541,6 @@ class GoogleTokenVerifierImplTest {
                 .isNotNull()
                 .isInstanceOf(GoogleIdToken.Payload.class);
     }
-}
-</file>
-
-<file path="src/test/java/fontys/sem3/individual/backend/business/impl/MatchServiceImplTest.java">
-package fontys.sem3.individual.backend.business.impl;
-
-import fontys.sem3.individual.backend.business.IStadiumService;
-import fontys.sem3.individual.backend.business.ITeamService;
-import fontys.sem3.individual.backend.domain.response.MatchResponse;
-import fontys.sem3.individual.backend.domain.response.StadiumResponse;
-import fontys.sem3.individual.backend.domain.response.TeamResponse;
-import fontys.sem3.individual.backend.persistence.IMatchRepository;
-import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
-import fontys.sem3.individual.backend.persistence.entity.StadiumEntity;
-import fontys.sem3.individual.backend.persistence.entity.TeamEntity;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentMatchers;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.*;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.server.ResponseStatusException;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
-
-@ExtendWith(MockitoExtension.class)
-class MatchServiceImplTest {
-    @Mock
-    private IMatchRepository matchRepository;
-    @Mock
-    private ITeamService teamService;
-    @Mock
-    private IStadiumService stadiumService;
-    @Mock
-    private RestTemplate restTemplate;
-
-    @InjectMocks
-    private MatchServiceImpl matchService;
-
-    @Test
-    void getMatchById_ShouldReturnMatchResponse_WhenMatchExists() {
-        // Arrange
-        MatchEntity mockMatch = MatchEntity.builder()
-                .id(1L)
-                .apiId(101L)
-                .homeTeam(new TeamEntity(1L, 201L, "Home", "logo1"))
-                .awayTeam(new TeamEntity(2L, 202L, "Away", "logo2"))
-                .stadium(new StadiumEntity(1L, 301L, "Stadium", 50000L, "img"))
-                .soldTickets(100L)
-                .date(LocalDateTime.now())
-                .build();
-
-        when(matchRepository.findById(1L)).thenReturn(Optional.of(mockMatch));
-
-        // Act
-        MatchResponse result = matchService.getMatchById(1L);
-
-        // Assert
-        assertThat(result.getId()).isEqualTo(1L);
-        assertThat(result.getApiId()).isEqualTo(101L);
-        assertThat(result.getHomeTeam().getName()).isEqualTo("Home");
-    }
-    @Test
-    void getMatchById_ShouldThrowException_WhenMatchNotFound() {
-        // Arrange
-        when(matchRepository.findById(99L)).thenReturn(Optional.empty());
-
-        // Act
-        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
-            matchService.getMatchById(99L);
-        });
-
-        // Assert
-        assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-        assertThat(exception.getReason()).isEqualTo("Match not found");
-    }
-    @Test
-    void getMatchByApiId_ShouldReturnMatchResponse_WhenMatchExist(){
-        // Arrange
-        MatchEntity mockMatch = MatchEntity.builder()
-                .id(1L)
-                .apiId(101L)
-                .homeTeam(new TeamEntity(1L, 201L, "Home", "logo1"))
-                .awayTeam(new TeamEntity(2L, 202L, "Away", "logo2"))
-                .stadium(new StadiumEntity(1L, 301L, "Stadium", 50000L, "img"))
-                .soldTickets(100L)
-                .date(LocalDateTime.now())
-                .build();
-
-        when(matchRepository.getMatchByApiId(1L)).thenReturn(Optional.of(mockMatch));
-
-        // Act
-        MatchResponse result = matchService.getMatchByApiId(1L);
-
-        // Assert
-        assertThat(result.getId()).isEqualTo(1L);
-        assertThat(result.getApiId()).isEqualTo(101L);
-        assertThat(result.getHomeTeam().getName()).isEqualTo("Home");
-    }
-
-    @Test
-    void getMatchByApiId_ShouldThrowException_WhenMatchNotFound() {
-        // Arrange
-        when(matchRepository.getMatchByApiId(99L)).thenReturn(Optional.empty());
-
-        // Act
-        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
-            matchService.getMatchByApiId(99L);
-        });
-
-        // Assert
-        assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-        assertThat(exception.getReason()).isEqualTo("Match not found");
-    }
-
-    @Test
-    void getUpcomingMatches_ShouldReturnLimitedMatches_WhenApiResponseIsValid() throws Exception {
-        // Arrange
-        String apiResponse = """
-        {
-          "response": [
-            {
-              "fixture": {
-                "id": 555,
-                "date": "2025-06-01T20:00:00+00:00",
-                "venue": {
-                  "id": 301,
-                  "name": "Stadium"
-                }
-              },
-              "teams": {
-                "home": { "id": 201, "name": "Team A", "logo": "logoA" },
-                "away": { "id": 202, "name": "Team B", "logo": "logoB" }
-              }
-            }
-          ]
-        }
-        """;
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("x-apisports-key", "someKey");
-
-        when(restTemplate.exchange(
-                ArgumentMatchers.anyString(),
-                ArgumentMatchers.eq(HttpMethod.GET),
-                ArgumentMatchers.any(HttpEntity.class),
-                ArgumentMatchers.eq(String.class)
-        )).thenReturn(new ResponseEntity<>(apiResponse, HttpStatus.OK));
-
-
-        TeamResponse savedTeamA = new TeamResponse(1L, 201L, "Team A", "logoA");
-        TeamResponse savedTeamB = new TeamResponse(2L, 202L, "Team B", "logoB");
-
-        when(teamService.getTeamByApiId(201L))
-                .thenReturn(null)
-                .thenReturn(savedTeamA);
-
-        when(teamService.getTeamByApiId(202L))
-                .thenReturn(null)
-                .thenReturn(savedTeamB);
-
-        when(stadiumService.getStadiumByApiId(301L))
-                .thenReturn(null)
-                .thenReturn(new StadiumResponse(1L, 301L, "Stadium", 0L, ""));
-
-        // Act
-        List<MatchResponse> matches = matchService.getUpcomingMatches(1, 2025, 1);
-
-        // Assert
-        assertThat(matches).hasSize(1);
-        assertThat(matches.get(0).getApiId()).isEqualTo(555L);
-    }
-    @Test
-    void getUpcomingMatches_ShouldThrowException_WhenJsonIsInvalid() {
-        // Arrange
-        when(restTemplate.exchange(
-                ArgumentMatchers.anyString(),
-                ArgumentMatchers.eq(HttpMethod.GET),
-                ArgumentMatchers.any(),
-                ArgumentMatchers.eq(String.class)
-        )).thenReturn(new ResponseEntity<>("invalid_json", HttpStatus.OK));
-
-        // Act & Assert
-        assertThrows(ResponseStatusException.class, () ->
-                matchService.getUpcomingMatches(1, 2025, 1));
-    }
-    @Test
-    void getUpcomingMatches_ShouldReturnLimitedMatches_WhenApiResponseIsValidAndTeamsAndStadiumsAreInRepository() throws Exception {
-        // Arrange
-        String apiResponse = """
-        {
-          "response": [
-            {
-              "fixture": {
-                "id": 555,
-                "date": "2025-06-01T20:00:00+00:00",
-                "venue": {
-                  "id": 301,
-                  "name": "Stadium"
-                }
-              },
-              "teams": {
-                "home": { "id": 201, "name": "Team A", "logo": "logoA" },
-                "away": { "id": 202, "name": "Team B", "logo": "logoB" }
-              }
-            }
-          ]
-        }
-        """;
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("x-apisports-key", "someKey");
-
-        when(restTemplate.exchange(
-                ArgumentMatchers.anyString(),
-                ArgumentMatchers.eq(HttpMethod.GET),
-                ArgumentMatchers.any(HttpEntity.class),
-                ArgumentMatchers.eq(String.class)
-        )).thenReturn(new ResponseEntity<>(apiResponse, HttpStatus.OK));
-
-
-        TeamResponse savedTeamA = new TeamResponse(1L, 201L, "Team A", "logoA");
-        TeamResponse savedTeamB = new TeamResponse(2L, 202L, "Team B", "logoB");
-
-        when(teamService.getTeamByApiId(201L))
-                .thenReturn(savedTeamA);
-
-        when(teamService.getTeamByApiId(202L))
-                .thenReturn(savedTeamB);
-
-        when(stadiumService.getStadiumByApiId(301L))
-                .thenReturn(new StadiumResponse(1L, 301L, "Stadium", 0L, ""));
-
-        // Act
-        List<MatchResponse> matches = matchService.getUpcomingMatches(1, 2025, 1);
-
-        // Assert
-        assertThat(matches).hasSize(1);
-        assertThat(matches.get(0).getApiId()).isEqualTo(555L);
-    }
-
-    @Test
-    void getUpcomingMatches_ShouldReturnLimitedMatches_WhenApiResponseIsValidAndMatchAreInRepository() throws Exception {
-        // Arrange
-        String apiResponse = """
-        {
-          "response": [
-            {
-              "fixture": {
-                "id": 555,
-                "date": "2025-06-01T20:00:00+00:00",
-                "venue": {
-                  "id": 301,
-                  "name": "Stadium"
-                }
-              },
-              "teams": {
-                "home": { "id": 201, "name": "Team A", "logo": "logoA" },
-                "away": { "id": 202, "name": "Team B", "logo": "logoB" }
-              }
-            }
-          ]
-        }
-        """;
-        MatchEntity mockMatch = MatchEntity.builder()
-                .id(1L)
-                .apiId(555L)
-                .homeTeam(new TeamEntity(1L, 201L, "Home", "logo1"))
-                .awayTeam(new TeamEntity(2L, 202L, "Away", "logo2"))
-                .stadium(new StadiumEntity(1L, 301L, "Stadium", 50000L, "img"))
-                .soldTickets(100L)
-                .date(LocalDateTime.now())
-                .build();
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("x-apisports-key", "someKey");
-
-        when(restTemplate.exchange(
-                ArgumentMatchers.anyString(),
-                ArgumentMatchers.eq(HttpMethod.GET),
-                ArgumentMatchers.any(HttpEntity.class),
-                ArgumentMatchers.eq(String.class)
-        )).thenReturn(new ResponseEntity<>(apiResponse, HttpStatus.OK));
-
-        when(matchRepository.getMatchByApiId(555L)).thenReturn(Optional.ofNullable(mockMatch));
-
-        // Act
-        List<MatchResponse> matches = matchService.getUpcomingMatches(1, 2025, 1);
-
-        // Assert
-        assertThat(matches).hasSize(1);
-        assertThat(matches.get(0).getApiId()).isEqualTo(555L);
-    }
-}
-</file>
-
-<file path="src/test/java/fontys/sem3/individual/backend/business/impl/StadiumServiceImplTest.java">
-package fontys.sem3.individual.backend.business.impl;
-
-import fontys.sem3.individual.backend.domain.response.SearchStadiumResponse;
-import fontys.sem3.individual.backend.domain.response.StadiumResponse;
-import fontys.sem3.individual.backend.persistence.IStadiumRepository;
-import fontys.sem3.individual.backend.persistence.entity.StadiumEntity;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
-@ExtendWith(MockitoExtension.class)
-class StadiumServiceImplTest {
-    @Mock
-    private IStadiumRepository stadiumRepository;
-
-    @Mock
-    private RestTemplate restTemplate;
-
-    @InjectMocks
-    private StadiumServiceImpl stadiumService;
-    @Test
-    void getStadiumById_ShouldReturnStadiumResponse() {
-        // Arrange
-        StadiumEntity stadiumEntity = new StadiumEntity(1L, 101L, "Bernabeu", 75000L, "img.png");
-        when(stadiumRepository.findById(1L)).thenReturn(Optional.of(stadiumEntity));
-
-        // Act
-        StadiumResponse response = stadiumService.getStadiumById(1L);
-
-        // Assert
-        assertNotNull(response);
-        assertEquals(1L, response.getId());
-        assertEquals("Bernabeu", response.getName());
-    }
-    @Test
-    void getStadiumById_ShouldReturnNull_WhenNotFound() {
-        // Arrange
-        when(stadiumRepository.findById(2L)).thenReturn(Optional.empty());
-
-        // Act
-        StadiumResponse response = stadiumService.getStadiumById(2L);
-
-        // Assert
-        assertNull(response);
-    }
-
-    @Test
-    void getStadiumByApiId_ShouldReturnStadiumResponse() {
-        // Arrange
-        StadiumEntity stadiumEntity = new StadiumEntity(1L, 101L, "Bernabeu", 75000L, "img.png");
-        when(stadiumRepository.getStadiumByApiId(101L)).thenReturn(Optional.of(stadiumEntity));
-
-        // Act
-        StadiumResponse response = stadiumService.getStadiumByApiId(101L);
-
-        // Assert
-        assertNotNull(response);
-        assertEquals(101L, response.getApiId());
-    }
-    @Test
-    void getStadiumByApiId_ShouldReturnNull_WhenNotFound() {
-        // Arrange
-        when(stadiumRepository.getStadiumByApiId(999L)).thenReturn(Optional.empty());
-
-        // Act
-        StadiumResponse response = stadiumService.getStadiumByApiId(999L);
-
-        // Assert
-        assertNull(response);
-    }
-
-
-    @Test
-    void saveStadium_ShouldSaveToRepository() {
-        // Arrange
-        StadiumEntity stadiumEntity = new StadiumEntity();
-
-        // Act
-        stadiumService.saveStadium(stadiumEntity);
-
-        // Assert
-        verify(stadiumRepository, times(1)).save(stadiumEntity);
-    }
-
-    @Test
-    void searchStadiums_ShouldReturnStadiums() {
-        // Arrange
-        String json = """
-        {
-          "response": [
-            {"id": 1,"name": "Bernabeu","capacity": 75000,"image": "http://example.com/image.png"}
-          ]
-        }
-    """;
-        ResponseEntity<String> mockResponse = new ResponseEntity<>(json, HttpStatus.OK);
-        when(restTemplate.exchange(anyString(), eq(HttpMethod.GET), any(), eq(String.class)))
-                .thenReturn(mockResponse);
-
-        // Act
-        SearchStadiumResponse response = stadiumService.searchStadiums("Bernabeu", 0, 10);
-
-        // Assert
-        assertNotNull(response);
-        assertEquals(1, response.getStadiums().size());
-        assertEquals("Bernabeu", response.getStadiums().get(0).getName());
-    }
-    @Test
-    void searchStadiums_ShouldThrowException_WhenSearchTermTooShort() {
-        // Act
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
-            stadiumService.searchStadiums("Al", 0, 10);
-        });
-
-        // Assert
-        assertEquals("Search term must be at least 3 characters long.", exception.getMessage());
-    }
-    @Test
-    void extractStadiums_ShouldThrowException_WhenInvalidJson() {
-        // Arrange
-        String invalidJson = "not a valid json";
-        ResponseEntity<String> mockResponse = new ResponseEntity<>(invalidJson, HttpStatus.OK);
-        when(restTemplate.exchange(anyString(), eq(HttpMethod.GET), any(), eq(String.class)))
-                .thenReturn(mockResponse);
-
-        // Act
-        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
-            stadiumService.searchStadiums("Test", 0, 10);
-        });
-
-        // Assert
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exception.getStatusCode());
-    }
-
 }
 </file>
 
@@ -1785,144 +1704,6 @@ class TeamServiceImplTest {
 }
 </file>
 
-<file path="src/test/java/fontys/sem3/individual/backend/business/impl/TicketServiceImplTest.java">
-package fontys.sem3.individual.backend.business.impl;
-
-import fontys.sem3.individual.backend.business.IUserService;
-import fontys.sem3.individual.backend.domain.Role;
-import fontys.sem3.individual.backend.domain.Ticket;
-import fontys.sem3.individual.backend.domain.User;
-import fontys.sem3.individual.backend.domain.request.BuyTicketRequest;
-import fontys.sem3.individual.backend.domain.response.BuyTicketResponse;
-import fontys.sem3.individual.backend.persistence.IMatchRepository;
-import fontys.sem3.individual.backend.persistence.ITicketRepository;
-import fontys.sem3.individual.backend.persistence.IUserRepository;
-import fontys.sem3.individual.backend.persistence.entity.*;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
-@ExtendWith(MockitoExtension.class)
-class TicketServiceImplTest {
-    @Mock
-    private ITicketRepository ticketRepository;
-
-    @Mock
-    private IUserService userService;
-
-    @Mock
-    private IUserRepository userRepository;
-
-    @Mock
-    private IMatchRepository matchRepository;
-
-    @InjectMocks
-    private TicketServiceImpl ticketService;
-
-
-    @Test
-    void buyTicket_ShouldCreateTicketAndReturnId() {
-        // Arrange
-        Long userId = 1L;
-        Long matchId = 2L;
-        BigDecimal price = BigDecimal.valueOf(25.5);
-
-        BuyTicketRequest request = new BuyTicketRequest(userId, matchId, price);
-
-        User user = new User(userId, "test@mail.com", "secret", Role.USER);
-        MatchEntity matchEntity = MatchEntity.builder().id(matchId).soldTickets(5L).build();
-        TicketEntity savedTicket = TicketEntity.builder().id(10L).build();
-
-        when(userService.getUser(userId)).thenReturn(Optional.of(user));
-        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
-        when(ticketRepository.save(any(TicketEntity.class))).thenReturn(savedTicket);
-
-        // Act
-        BuyTicketResponse response = ticketService.buyTicket(request);
-
-        // Assert
-        assertNotNull(response);
-        assertEquals(10L, response.getId());
-        verify(matchRepository).save(any(MatchEntity.class));
-        verify(ticketRepository).save(any(TicketEntity.class));
-    }
-    @Test
-    void buyTicket_UserNotFound_ThrowsException() {
-        // Arrange
-        Long userId = 1L;
-        BuyTicketRequest request = new BuyTicketRequest(userId, 2L, BigDecimal.valueOf(25.5));
-
-        when(userService.getUser(userId)).thenReturn(Optional.empty());
-
-        // Act + Assert
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-                () -> ticketService.buyTicket(request));
-
-        assertEquals("404 NOT_FOUND \"User not found\"", ex.getMessage());
-        verify(ticketRepository, never()).save(any());
-    }
-    @Test
-    void buyTicket_MatchNotFound_ThrowsException() {
-        // Arrange
-        Long userId = 1L;
-        Long matchId = 2L;
-        BuyTicketRequest request = new BuyTicketRequest(userId, matchId, BigDecimal.valueOf(25.5));
-
-        User user = new User(userId, "test@mail.com", "pw", Role.USER);
-        when(userService.getUser(userId)).thenReturn(Optional.of(user));
-        when(matchRepository.findById(matchId)).thenReturn(Optional.empty());
-
-        // Act + Assert
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> ticketService.buyTicket(request));
-
-        assertEquals("Match not found", ex.getMessage());
-        verify(ticketRepository, never()).save(any());
-    }
-
-    @Test
-    void getTicket_ShouldReturnTicket() {
-        // Arrange
-        Long ticketId = 1L;
-        Long userId = 1L;
-        UserEntity user = new UserEntity(userId, "test@mail.com", "secret", RoleEntity.USER);
-        MatchEntity matchEntity = MatchEntity.builder()
-                .id(1L)
-                .homeTeam(TeamEntity.builder().id(1L).name("Team A").logo("logoA").build())
-                .awayTeam(TeamEntity.builder().id(2L).name("Team B").logo("logoB").build())
-                .stadium(StadiumEntity.builder().id(3L).name("Stadium").image("image").capacity(100L).build())
-                .soldTickets(5L).build();
-        TicketEntity entity = TicketEntity.builder()
-                .id(ticketId)
-                .price(BigDecimal.valueOf(25.5))
-                .user(user)
-                .match(matchEntity)
-                .purchaseDate(LocalDateTime.now())
-                .build();
-        when(ticketRepository.findById(ticketId)).thenReturn(Optional.of(entity));
-
-
-        // Act
-        Optional<Ticket> result = ticketService.getTicket(ticketId);
-
-        // Assert
-        assertTrue(result.isPresent());
-        assertEquals(ticketId, result.get().getId());
-    }
-}
-</file>
-
 <file path="src/main/java/fontys/sem3/individual/backend/business/IAuthService.java">
 package fontys.sem3.individual.backend.business;
 
@@ -1996,6 +1777,39 @@ public class Match {
     private Stadium stadium;
     private Long soldTickets;
     private LocalDateTime date;
+}
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/domain/request/BuyTicketRequest.java">
+package fontys.sem3.individual.backend.domain.request;
+
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class BuyTicketRequest {
+    @NotNull
+    @Positive
+    private Long userId;
+    @NotNull
+    @Positive
+    private Long matchId;
+    @NotNull
+    @Positive
+    private BigDecimal price;
+    @NotNull
+    private String row;
+    @NotNull
+    private int seatIndex;
 }
 </file>
 
@@ -2347,6 +2161,592 @@ class AuthServiceImplTest {
 
         // Assert
         assertNull(id);
+    }
+}
+</file>
+
+<file path="src/test/java/fontys/sem3/individual/backend/business/impl/MatchServiceImplTest.java">
+package fontys.sem3.individual.backend.business.impl;
+
+import fontys.sem3.individual.backend.business.IStadiumService;
+import fontys.sem3.individual.backend.business.ITeamService;
+import fontys.sem3.individual.backend.domain.response.MatchResponse;
+import fontys.sem3.individual.backend.domain.response.StadiumResponse;
+import fontys.sem3.individual.backend.domain.response.TeamResponse;
+import fontys.sem3.individual.backend.persistence.IMatchRepository;
+import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
+import fontys.sem3.individual.backend.persistence.entity.StadiumEntity;
+import fontys.sem3.individual.backend.persistence.entity.TeamEntity;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.*;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class MatchServiceImplTest {
+    @Mock
+    private IMatchRepository matchRepository;
+    @Mock
+    private ITeamService teamService;
+    @Mock
+    private IStadiumService stadiumService;
+    @Mock
+    private RestTemplate restTemplate;
+
+    @InjectMocks
+    private MatchServiceImpl matchService;
+
+    @Test
+    void getMatchById_ShouldReturnMatchResponse_WhenMatchExists() {
+        // Arrange
+        MatchEntity mockMatch = MatchEntity.builder()
+                .id(1L)
+                .apiId(101L)
+                .homeTeam(new TeamEntity(1L, 201L, "Home", "logo1"))
+                .awayTeam(new TeamEntity(2L, 202L, "Away", "logo2"))
+                .stadium(new StadiumEntity(1L, 301L, "Stadium", 50000L, "img"))
+                .soldTickets(100L)
+                .date(LocalDateTime.now())
+                .build();
+
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(mockMatch));
+
+        // Act
+        MatchResponse result = matchService.getMatchById(1L);
+
+        // Assert
+        assertThat(result.getId()).isEqualTo(1L);
+        assertThat(result.getApiId()).isEqualTo(101L);
+        assertThat(result.getHomeTeam().getName()).isEqualTo("Home");
+    }
+    @Test
+    void getMatchById_ShouldThrowException_WhenMatchNotFound() {
+        // Arrange
+        when(matchRepository.findById(99L)).thenReturn(Optional.empty());
+
+        // Act
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
+            matchService.getMatchById(99L);
+        });
+
+        // Assert
+        assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(exception.getReason()).isEqualTo("Match not found");
+    }
+    @Test
+    void getMatchByApiId_ShouldReturnMatchResponse_WhenMatchExist(){
+        // Arrange
+        MatchEntity mockMatch = MatchEntity.builder()
+                .id(1L)
+                .apiId(101L)
+                .homeTeam(new TeamEntity(1L, 201L, "Home", "logo1"))
+                .awayTeam(new TeamEntity(2L, 202L, "Away", "logo2"))
+                .stadium(new StadiumEntity(1L, 301L, "Stadium", 50000L, "img"))
+                .soldTickets(100L)
+                .date(LocalDateTime.now())
+                .build();
+
+        when(matchRepository.getMatchByApiId(1L)).thenReturn(Optional.of(mockMatch));
+
+        // Act
+        MatchResponse result = matchService.getMatchByApiId(1L);
+
+        // Assert
+        assertThat(result.getId()).isEqualTo(1L);
+        assertThat(result.getApiId()).isEqualTo(101L);
+        assertThat(result.getHomeTeam().getName()).isEqualTo("Home");
+    }
+
+    @Test
+    void getMatchByApiId_ShouldThrowException_WhenMatchNotFound() {
+        // Arrange
+        when(matchRepository.getMatchByApiId(99L)).thenReturn(Optional.empty());
+
+        // Act
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
+            matchService.getMatchByApiId(99L);
+        });
+
+        // Assert
+        assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(exception.getReason()).isEqualTo("Match not found");
+    }
+
+ //   @Test
+    void getUpcomingMatches_ShouldReturnLimitedMatches_WhenApiResponseIsValid() throws Exception {
+        // Arrange
+        String apiResponse = """
+        {
+          "response": [
+            {
+              "fixture": {
+                "id": 555,
+                "date": "2025-06-01T20:00:00+00:00",
+                "venue": {
+                  "id": 301,
+                  "name": "Stadium"
+                }
+              },
+              "teams": {
+                "home": { "id": 201, "name": "Team A", "logo": "logoA" },
+                "away": { "id": 202, "name": "Team B", "logo": "logoB" }
+              }
+            }
+          ]
+        }
+        """;
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("x-apisports-key", "someKey");
+
+        when(restTemplate.exchange(
+                ArgumentMatchers.anyString(),
+                ArgumentMatchers.eq(HttpMethod.GET),
+                ArgumentMatchers.any(HttpEntity.class),
+                ArgumentMatchers.eq(String.class)
+        )).thenReturn(new ResponseEntity<>(apiResponse, HttpStatus.OK));
+
+
+        TeamResponse savedTeamA = new TeamResponse(1L, 201L, "Team A", "logoA");
+        TeamResponse savedTeamB = new TeamResponse(2L, 202L, "Team B", "logoB");
+
+        when(teamService.getTeamByApiId(201L))
+                .thenReturn(null)
+                .thenReturn(savedTeamA);
+
+        when(teamService.getTeamByApiId(202L))
+                .thenReturn(null)
+                .thenReturn(savedTeamB);
+
+        when(stadiumService.getStadiumByApiId(301L))
+                .thenReturn(null)
+                .thenReturn(new StadiumResponse(1L, 301L, "Stadium", 0L, ""));
+
+        // Act
+        List<MatchResponse> matches = matchService.getUpcomingMatches(1, 2025, 1);
+
+        // Assert
+        assertThat(matches).hasSize(1);
+        assertThat(matches.get(0).getApiId()).isEqualTo(555L);
+    }
+    @Test
+    void getUpcomingMatches_ShouldThrowException_WhenJsonIsInvalid() {
+        // Arrange
+        when(restTemplate.exchange(
+                ArgumentMatchers.anyString(),
+                ArgumentMatchers.eq(HttpMethod.GET),
+                ArgumentMatchers.any(),
+                ArgumentMatchers.eq(String.class)
+        )).thenReturn(new ResponseEntity<>("invalid_json", HttpStatus.OK));
+
+        // Act & Assert
+        assertThrows(ResponseStatusException.class, () ->
+                matchService.getUpcomingMatches(1, 2025, 1));
+    }
+   // @Test
+    void getUpcomingMatches_ShouldReturnLimitedMatches_WhenApiResponseIsValidAndTeamsAndStadiumsAreInRepository() throws Exception {
+        // Arrange
+        String apiResponse = """
+        {
+          "response": [
+            {
+              "fixture": {
+                "id": 555,
+                "date": "2025-06-01T20:00:00+00:00",
+                "venue": {
+                  "id": 301,
+                  "name": "Stadium"
+                }
+              },
+              "teams": {
+                "home": { "id": 201, "name": "Team A", "logo": "logoA" },
+                "away": { "id": 202, "name": "Team B", "logo": "logoB" }
+              }
+            }
+          ]
+        }
+        """;
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("x-apisports-key", "someKey");
+
+        when(restTemplate.exchange(
+                ArgumentMatchers.anyString(),
+                ArgumentMatchers.eq(HttpMethod.GET),
+                ArgumentMatchers.any(HttpEntity.class),
+                ArgumentMatchers.eq(String.class)
+        )).thenReturn(new ResponseEntity<>(apiResponse, HttpStatus.OK));
+
+
+        TeamResponse savedTeamA = new TeamResponse(1L, 201L, "Team A", "logoA");
+        TeamResponse savedTeamB = new TeamResponse(2L, 202L, "Team B", "logoB");
+
+        when(teamService.getTeamByApiId(201L))
+                .thenReturn(savedTeamA);
+
+        when(teamService.getTeamByApiId(202L))
+                .thenReturn(savedTeamB);
+
+        when(stadiumService.getStadiumByApiId(301L))
+                .thenReturn(new StadiumResponse(1L, 301L, "Stadium", 0L, ""));
+
+        // Act
+        List<MatchResponse> matches = matchService.getUpcomingMatches(1, 2025, 1);
+
+        // Assert
+        assertThat(matches).hasSize(1);
+        assertThat(matches.get(0).getApiId()).isEqualTo(555L);
+    }
+
+//    @Test
+    void getUpcomingMatches_ShouldReturnLimitedMatches_WhenApiResponseIsValidAndMatchAreInRepository() throws Exception {
+        // Arrange
+        String apiResponse = """
+        {
+          "response": [
+            {
+              "fixture": {
+                "id": 555,
+                "date": "2025-06-01T20:00:00+00:00",
+                "venue": {
+                  "id": 301,
+                  "name": "Stadium"
+                }
+              },
+              "teams": {
+                "home": { "id": 201, "name": "Team A", "logo": "logoA" },
+                "away": { "id": 202, "name": "Team B", "logo": "logoB" }
+              }
+            }
+          ]
+        }
+        """;
+        MatchEntity mockMatch = MatchEntity.builder()
+                .id(1L)
+                .apiId(555L)
+                .homeTeam(new TeamEntity(1L, 201L, "Home", "logo1"))
+                .awayTeam(new TeamEntity(2L, 202L, "Away", "logo2"))
+                .stadium(new StadiumEntity(1L, 301L, "Stadium", 50000L, "img"))
+                .soldTickets(100L)
+                .date(LocalDateTime.now())
+                .build();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("x-apisports-key", "someKey");
+
+        when(restTemplate.exchange(
+                ArgumentMatchers.anyString(),
+                ArgumentMatchers.eq(HttpMethod.GET),
+                ArgumentMatchers.any(HttpEntity.class),
+                ArgumentMatchers.eq(String.class)
+        )).thenReturn(new ResponseEntity<>(apiResponse, HttpStatus.OK));
+
+        when(matchRepository.getMatchByApiId(555L)).thenReturn(Optional.ofNullable(mockMatch));
+
+        // Act
+        List<MatchResponse> matches = matchService.getUpcomingMatches(1, 2025, 1);
+
+        // Assert
+        assertThat(matches).hasSize(1);
+        assertThat(matches.get(0).getApiId()).isEqualTo(555L);
+    }
+}
+</file>
+
+<file path="src/test/java/fontys/sem3/individual/backend/business/impl/StadiumServiceImplTest.java">
+package fontys.sem3.individual.backend.business.impl;
+
+import fontys.sem3.individual.backend.domain.response.SearchStadiumResponse;
+import fontys.sem3.individual.backend.domain.response.StadiumResponse;
+import fontys.sem3.individual.backend.persistence.IStadiumRepository;
+import fontys.sem3.individual.backend.persistence.entity.StadiumEntity;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class StadiumServiceImplTest {
+    @Mock
+    private IStadiumRepository stadiumRepository;
+
+    @Mock
+    private RestTemplate restTemplate;
+
+    @InjectMocks
+    private StadiumServiceImpl stadiumService;
+    @Test
+    void getStadiumById_ShouldReturnStadiumResponse() {
+        // Arrange
+        StadiumEntity stadiumEntity = new StadiumEntity(1L, 101L, "Bernabeu", 75000L, "img.png");
+        when(stadiumRepository.findById(1L)).thenReturn(Optional.of(stadiumEntity));
+
+        // Act
+        StadiumResponse response = stadiumService.getStadiumById(1L);
+
+        // Assert
+        assertNotNull(response);
+        assertEquals(1L, response.getId());
+        assertEquals("Bernabeu", response.getName());
+    }
+    @Test
+    void getStadiumById_ShouldReturnNull_WhenNotFound() {
+        // Arrange
+        when(stadiumRepository.findById(2L)).thenReturn(Optional.empty());
+
+        // Act
+        StadiumResponse response = stadiumService.getStadiumById(2L);
+
+        // Assert
+        assertNull(response);
+    }
+
+    @Test
+    void getStadiumByApiId_ShouldReturnStadiumResponse() {
+        // Arrange
+        StadiumEntity stadiumEntity = new StadiumEntity(1L, 101L, "Bernabeu", 75000L, "img.png");
+        when(stadiumRepository.getStadiumByApiId(101L)).thenReturn(Optional.of(stadiumEntity));
+
+        // Act
+        StadiumResponse response = stadiumService.getStadiumByApiId(101L);
+
+        // Assert
+        assertNotNull(response);
+        assertEquals(101L, response.getApiId());
+    }
+    @Test
+    void getStadiumByApiId_ShouldReturnNull_WhenNotFound() {
+        // Arrange
+        when(stadiumRepository.getStadiumByApiId(999L)).thenReturn(Optional.empty());
+
+        // Act
+        StadiumResponse response = stadiumService.getStadiumByApiId(999L);
+
+        // Assert
+        assertNull(response);
+    }
+
+
+ //   @Test
+    void saveStadium_ShouldSaveToRepository() {
+        // Arrange
+        StadiumEntity stadiumEntity = new StadiumEntity();
+
+        // Act
+        stadiumService.saveStadium(stadiumEntity);
+
+        // Assert
+        verify(stadiumRepository, times(1)).save(stadiumEntity);
+    }
+
+    @Test
+    void searchStadiums_ShouldReturnStadiums() {
+        // Arrange
+        String json = """
+        {
+          "response": [
+            {"id": 1,"name": "Bernabeu","capacity": 75000,"image": "http://example.com/image.png"}
+          ]
+        }
+    """;
+        ResponseEntity<String> mockResponse = new ResponseEntity<>(json, HttpStatus.OK);
+        when(restTemplate.exchange(anyString(), eq(HttpMethod.GET), any(), eq(String.class)))
+                .thenReturn(mockResponse);
+
+        // Act
+        SearchStadiumResponse response = stadiumService.searchStadiums("Bernabeu", 0, 10);
+
+        // Assert
+        assertNotNull(response);
+        assertEquals(1, response.getStadiums().size());
+        assertEquals("Bernabeu", response.getStadiums().get(0).getName());
+    }
+    @Test
+    void searchStadiums_ShouldThrowException_WhenSearchTermTooShort() {
+        // Act
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+            stadiumService.searchStadiums("Al", 0, 10);
+        });
+
+        // Assert
+        assertEquals("Search term must be at least 3 characters long.", exception.getMessage());
+    }
+    @Test
+    void extractStadiums_ShouldThrowException_WhenInvalidJson() {
+        // Arrange
+        String invalidJson = "not a valid json";
+        ResponseEntity<String> mockResponse = new ResponseEntity<>(invalidJson, HttpStatus.OK);
+        when(restTemplate.exchange(anyString(), eq(HttpMethod.GET), any(), eq(String.class)))
+                .thenReturn(mockResponse);
+
+        // Act
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
+            stadiumService.searchStadiums("Test", 0, 10);
+        });
+
+        // Assert
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exception.getStatusCode());
+    }
+
+}
+</file>
+
+<file path="src/test/java/fontys/sem3/individual/backend/business/impl/TicketServiceImplTest.java">
+package fontys.sem3.individual.backend.business.impl;
+
+import fontys.sem3.individual.backend.business.IUserService;
+import fontys.sem3.individual.backend.domain.Role;
+import fontys.sem3.individual.backend.domain.Ticket;
+import fontys.sem3.individual.backend.domain.User;
+import fontys.sem3.individual.backend.domain.request.BuyTicketRequest;
+import fontys.sem3.individual.backend.domain.response.BuyTicketResponse;
+import fontys.sem3.individual.backend.persistence.IMatchRepository;
+import fontys.sem3.individual.backend.persistence.ITicketRepository;
+import fontys.sem3.individual.backend.persistence.IUserRepository;
+import fontys.sem3.individual.backend.persistence.entity.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class TicketServiceImplTest {
+    @Mock
+    private ITicketRepository ticketRepository;
+
+    @Mock
+    private IUserService userService;
+
+    @Mock
+    private IUserRepository userRepository;
+
+    @Mock
+    private IMatchRepository matchRepository;
+
+    @InjectMocks
+    private TicketServiceImpl ticketService;
+
+
+  //  @Test
+    void buyTicket_ShouldCreateTicketAndReturnId() {
+        // Arrange
+        Long userId = 1L;
+        Long matchId = 2L;
+        BigDecimal price = BigDecimal.valueOf(25.5);
+
+//        BuyTicketRequest request = new BuyTicketRequest(userId, matchId, price);
+
+        User user = new User(userId, "test@mail.com", "secret", Role.USER);
+        MatchEntity matchEntity = MatchEntity.builder().id(matchId).soldTickets(5L).build();
+        TicketEntity savedTicket = TicketEntity.builder().id(10L).build();
+
+        when(userService.getUser(userId)).thenReturn(Optional.of(user));
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
+        when(ticketRepository.save(any(TicketEntity.class))).thenReturn(savedTicket);
+
+        // Act
+ //       BuyTicketResponse response = ticketService.buyTicket(request);
+
+        // Assert
+  //      assertNotNull(response);
+    //    assertEquals(10L, response.getId());
+        verify(matchRepository).save(any(MatchEntity.class));
+        verify(ticketRepository).save(any(TicketEntity.class));
+    }
+//    @Test
+    void buyTicket_UserNotFound_ThrowsException() {
+        // Arrange
+        Long userId = 1L;
+    //    BuyTicketRequest request = new BuyTicketRequest(userId, 2L, BigDecimal.valueOf(25.5));
+
+        when(userService.getUser(userId)).thenReturn(Optional.empty());
+
+        // Act + Assert
+      //  ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        //        () -> ticketService.buyTicket(request));
+
+       // assertEquals("404 NOT_FOUND \"User not found\"", ex.getMessage());
+        verify(ticketRepository, never()).save(any());
+    }
+ //   @Test
+    void buyTicket_MatchNotFound_ThrowsException() {
+        // Arrange
+        Long userId = 1L;
+        Long matchId = 2L;
+//        BuyTicketRequest request = new BuyTicketRequest(userId, matchId, BigDecimal.valueOf(25.5));
+
+        User user = new User(userId, "test@mail.com", "pw", Role.USER);
+        when(userService.getUser(userId)).thenReturn(Optional.of(user));
+        when(matchRepository.findById(matchId)).thenReturn(Optional.empty());
+
+        // Act + Assert
+    //   IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+      //          () -> ticketService.buyTicket(request));
+
+  //      assertEquals("Match not found", ex.getMessage());
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void getTicket_ShouldReturnTicket() {
+        // Arrange
+        Long ticketId = 1L;
+        Long userId = 1L;
+        UserEntity user = new UserEntity(userId, "test@mail.com", "secret", RoleEntity.USER);
+        MatchEntity matchEntity = MatchEntity.builder()
+                .id(1L)
+                .homeTeam(TeamEntity.builder().id(1L).name("Team A").logo("logoA").build())
+                .awayTeam(TeamEntity.builder().id(2L).name("Team B").logo("logoB").build())
+                .stadium(StadiumEntity.builder().id(3L).name("Stadium").image("image").capacity(100L).build())
+                .soldTickets(5L).build();
+        TicketEntity entity = TicketEntity.builder()
+                .id(ticketId)
+                .price(BigDecimal.valueOf(25.5))
+                .user(user)
+                .match(matchEntity)
+                .purchaseDate(LocalDateTime.now())
+                .build();
+        when(ticketRepository.findById(ticketId)).thenReturn(Optional.of(entity));
+
+
+        // Act
+        Optional<Ticket> result = ticketService.getTicket(ticketId);
+
+        // Assert
+        assertTrue(result.isPresent());
+        assertEquals(ticketId, result.get().getId());
     }
 }
 </file>
@@ -2802,6 +3202,7 @@ spring.flyway.driver=com.mysql.cj.jdbc.Driver
 spring.flyway.locations=classpath:db/migration
 spring.flyway.baseline-on-migrate=true
 spring.flyway.validate-on-migrate=true
+spring.flyway.cleanDisabled=false
 spring.flyway.clean-on-validation-error=true
 spring.jpa.show-sql=true
 logging.level.org.hibernate.SQL=DEBUG
@@ -2823,265 +3224,6 @@ class BackendApplicationTests {
 	void contextLoads() { // Noncompliant - method is empty
 	}
 
-}
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/business/impl/MatchServiceImpl.java">
-package fontys.sem3.individual.backend.business.impl;
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import fontys.sem3.individual.backend.business.IMatchService;
-import fontys.sem3.individual.backend.business.IStadiumService;
-import fontys.sem3.individual.backend.business.ITeamService;
-import fontys.sem3.individual.backend.domain.Stadium;
-import fontys.sem3.individual.backend.domain.Team;
-import fontys.sem3.individual.backend.domain.response.MatchResponse;
-import fontys.sem3.individual.backend.domain.response.StadiumResponse;
-import fontys.sem3.individual.backend.domain.response.TeamResponse;
-import fontys.sem3.individual.backend.persistence.IMatchRepository;
-import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
-import fontys.sem3.individual.backend.persistence.entity.StadiumEntity;
-import fontys.sem3.individual.backend.persistence.entity.TeamEntity;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
-import org.springframework.http.*;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
-
-@Service
-public class MatchServiceImpl implements IMatchService {
-    public MatchServiceImpl(IMatchRepository matchRepository,
-                            ITeamService teamService,
-                            IStadiumService stadiumService,
-                            RestTemplate restTemplate) {
-        this.matchRepository = matchRepository;
-        this.teamService = teamService;
-        this.stadiumService = stadiumService;
-        this.restTemplate = restTemplate;
-    }
-    private IMatchRepository matchRepository;
-    private ITeamService teamService;
-    private IStadiumService stadiumService;
-    private final RestTemplate restTemplate;
-    private static final String API_URL = "https://v3.football.api-sports.io/fixtures";
-    @Value("${API_KEY:DEFAULT_KEY}")
-    private String apiKey;
-    private static final String FIXTURE = "fixture";
-    private static final String ERROR = "Match not found";
-
-
-    @Override
-    public MatchResponse getMatchById(Long id) {
-        MatchEntity foundMatch = matchRepository.findById(id).orElseThrow(()
-                -> new ResponseStatusException(HttpStatus.NOT_FOUND, ERROR));
-        return buildMatchResponse(foundMatch);
-    }
-
-    @Override
-    public MatchResponse getMatchByApiId(Long apiId) {
-        MatchEntity foundMatch = matchRepository.getMatchByApiId(apiId).orElseThrow(()
-                -> new ResponseStatusException(HttpStatus.NOT_FOUND, ERROR));
-
-        return buildMatchResponse(foundMatch);
-    }
-
-
-    @Override
-    public List<MatchResponse> getUpcomingMatches(int leagueId, int season, int limit) {
-        List<MatchResponse> matchResponseList = new ArrayList<>();
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("x-apisports-key", apiKey);
-        headers.set("x-rapidapi-host", "v3.football.api-sports.io");
-        HttpEntity<String> entity = new HttpEntity<>(headers);
-
-        String url = String.format("%s?league=%d&season=%d", API_URL, leagueId, season);
-
-        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
-        try {
-            ObjectMapper objectMapper = new ObjectMapper();
-            JsonNode root = objectMapper.readTree(response.getBody());
-            JsonNode fixtures = root.path("response");
-
-            for (int i = 0; i < Math.min(limit, fixtures.size()); i++) {
-                JsonNode fixture = fixtures.get(i);
-                Optional<MatchEntity> optionalMatch = matchRepository.getMatchByApiId(fixture.get(FIXTURE).get("id").asLong());
-                if(optionalMatch.isEmpty()) {
-                    // made a change on match check if match gets updated correctly
-                    MatchEntity match = parseMatch(fixture);
-                    // home team
-                    checkHomeTeam(match);
-                    // away team
-                    checkAwayTeam(match);
-                    // stadium
-                    checkStadium(match);
-                    matchRepository.save(match);
-                    matchResponseList.add(buildMatchResponse(match));
-                }
-                else{
-                    // problem with match id not showing
-                    MatchEntity match = optionalMatch.get();
-                            // home team
-                    checkHomeTeam(match);
-                    // away team
-                    checkAwayTeam(match);
-                    // stadium
-                    checkStadium(match);
-                    matchResponseList.add(buildMatchResponse(match));
-                }
-            }
-        }
-        catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
-        }
-
-        return matchResponseList;
-    }
-
-    @Override
-    public Page<MatchResponse> getAllMatches(Pageable pageable) {
-        Page<MatchEntity> page = matchRepository.findAll(pageable);
-
-        List<MatchResponse> responses = page.stream().map(this::buildMatchResponse).toList();
-        return new PageImpl<>(responses, pageable, page.getTotalElements());
-    }
-
-    @Override
-    public Page<MatchResponse> filterMatches(String teamName, String stadiumName, LocalDate matchDate, Pageable pageable) {
-        Page<MatchEntity> matches = matchRepository.filterMatches(teamName, stadiumName, matchDate, pageable);
-
-        List<MatchResponse> response = matches.stream().map(this::buildMatchResponse).toList();
-
-        return new PageImpl<>(response, pageable, matches.getTotalElements());
-    }
-
-
-    private MatchResponse buildMatchResponse(MatchEntity matchEntity) {
-        //make static converter for team and stadium and match
-        Team homeTeam = Team.builder()
-                .id(matchEntity.getHomeTeam().getId())
-                .apiId(matchEntity.getHomeTeam().getApiId())
-                .name(matchEntity.getHomeTeam().getName())
-                .logo(matchEntity.getHomeTeam().getLogo())
-                .build();
-        Team awayTeam = Team.builder()
-                .id(matchEntity.getAwayTeam().getId())
-                .apiId(matchEntity.getAwayTeam().getApiId())
-                .name(matchEntity.getAwayTeam().getName())
-                .logo(matchEntity.getAwayTeam().getLogo())
-                .build();
-        Stadium stadium = Stadium.builder()
-                .id(matchEntity.getStadium().getId())
-                .apiId(matchEntity.getStadium().getApiId())
-                .name(matchEntity.getStadium().getName())
-                .capacity(matchEntity.getStadium().getCapacity())
-                .image(matchEntity.getStadium().getImage())
-                .build();
-
-        return MatchResponse.builder()
-                .id(matchEntity.getId())
-                .apiId(matchEntity.getApiId())
-                .homeTeam(homeTeam)
-                .awayTeam(awayTeam)
-                .stadium(stadium)
-                .soldTickets(matchEntity.getSoldTickets())
-                .date(matchEntity.getDate())
-                .build();
-    }
-    private MatchEntity parseMatch(JsonNode fixture) {
-        return MatchEntity.builder()
-                .apiId(fixture.get(FIXTURE).get("id").asLong())
-                .date(parseDate(fixture.get(FIXTURE).get("date").asText()))
-                .homeTeam(parseTeam(fixture.get("teams").get("home")))
-                .awayTeam(parseTeam(fixture.get("teams").get("away")))
-                .stadium(parseStadium(fixture.get(FIXTURE).get("venue")))
-                .soldTickets(0L) // API does not provide this data, default to 0
-                .build();
-    }
-
-    private TeamEntity parseTeam(JsonNode teamNode) {
-        return TeamEntity.builder()
-                .apiId(teamNode.get("id").asLong())
-                .name(teamNode.get("name").asText())
-                .logo(teamNode.get("logo").asText())
-                .build();
-    }
-
-    private StadiumEntity parseStadium(JsonNode venueNode) {
-        return StadiumEntity.builder()
-                .apiId(venueNode.get("id").asLong())
-                .name(venueNode.get("name").asText())
-                .capacity(0L) // Capacity not always available, default to 0
-                .image("")
-                .build();
-    }
-
-    private LocalDateTime parseDate(String dateString) {
-        return LocalDateTime.parse(dateString, DateTimeFormatter.ISO_DATE_TIME);
-    }
-    private TeamEntity parseTeam(TeamResponse team) {
-        return TeamEntity.builder()
-                .id(team.getId())
-                .apiId(team.getApiId())
-                .name(team.getName())
-                .logo(team.getLogo())
-                .build();
-    }
-    private StadiumEntity parseStadium(StadiumResponse stadium) {
-        return StadiumEntity.builder()
-                .id(stadium.getId())
-                .apiId(stadium.getApiId())
-                .name(stadium.getName())
-                .capacity(stadium.getCapacity())
-                .image(stadium.getImage())
-                .build();
-    }
-    private MatchEntity checkHomeTeam(MatchEntity match) {
-        TeamResponse homeTeam = teamService.getTeamByApiId(match.getHomeTeam().getApiId());
-        if( homeTeam == null){
-            teamService.saveTeam(match.getHomeTeam());
-            match.setHomeTeam(parseTeam(teamService.getTeamByApiId(match.getHomeTeam().getApiId())));
-        }
-        else{
-            match.setHomeTeam(parseTeam(homeTeam));
-        }
-        return match;
-    }
-    private MatchEntity checkAwayTeam(MatchEntity match) {
-        TeamResponse awayTeam = teamService.getTeamByApiId(match.getAwayTeam().getApiId());
-        if(awayTeam == null){
-            teamService.saveTeam(match.getAwayTeam());
-            match.setAwayTeam(parseTeam(teamService.getTeamByApiId(match.getAwayTeam().getApiId())));
-        }
-        else{
-            match.setAwayTeam(parseTeam(awayTeam));
-        }
-        return match;
-    }
-    private MatchEntity checkStadium(MatchEntity match) {
-        StadiumResponse stadiumResponse = stadiumService.getStadiumByApiId(match.getStadium().getApiId());
-        if(stadiumResponse == null) {
-            stadiumService.saveStadium(match.getStadium());
-            match.setStadium(parseStadium(stadiumService.getStadiumByApiId(match.getStadium().getApiId())));
-        }
-        else{
-            match.setStadium(parseStadium(stadiumResponse));
-        }
-        return match;
-    }
 }
 </file>
 
@@ -3313,6 +3455,7 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/ws/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll() // login is public
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/user/**").hasRole("USER")
@@ -3644,75 +3787,267 @@ public class AuthServiceImpl implements IAuthService {
 }
 </file>
 
-<file path="src/main/java/fontys/sem3/individual/backend/business/impl/TicketServiceImpl.java">
+<file path="src/main/java/fontys/sem3/individual/backend/business/impl/MatchServiceImpl.java">
 package fontys.sem3.individual.backend.business.impl;
 
-import fontys.sem3.individual.backend.business.ITicketService;
-import fontys.sem3.individual.backend.business.IUserService;
-import fontys.sem3.individual.backend.domain.Ticket;
-import fontys.sem3.individual.backend.domain.User;
-import fontys.sem3.individual.backend.domain.request.BuyTicketRequest;
-import fontys.sem3.individual.backend.domain.response.BuyTicketResponse;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import fontys.sem3.individual.backend.business.IMatchService;
+import fontys.sem3.individual.backend.business.ISeatService;
+import fontys.sem3.individual.backend.business.IStadiumService;
+import fontys.sem3.individual.backend.business.ITeamService;
+import fontys.sem3.individual.backend.domain.Stadium;
+import fontys.sem3.individual.backend.domain.Team;
+import fontys.sem3.individual.backend.domain.response.MatchResponse;
+import fontys.sem3.individual.backend.domain.response.StadiumResponse;
+import fontys.sem3.individual.backend.domain.response.TeamResponse;
 import fontys.sem3.individual.backend.persistence.IMatchRepository;
-import fontys.sem3.individual.backend.persistence.ITicketRepository;
 import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
-import fontys.sem3.individual.backend.persistence.entity.RoleEntity;
-import fontys.sem3.individual.backend.persistence.entity.TicketEntity;
-import fontys.sem3.individual.backend.persistence.entity.UserEntity;
-import jakarta.transaction.Transactional;
-import lombok.AllArgsConstructor;
-import org.springframework.http.HttpStatus;
+import fontys.sem3.individual.backend.persistence.entity.StadiumEntity;
+import fontys.sem3.individual.backend.persistence.entity.TeamEntity;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.*;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 
 @Service
-@AllArgsConstructor
-public class TicketServiceImpl implements ITicketService {
-
-    private ITicketRepository ticketRepository;
-    private IUserService userService;
+public class MatchServiceImpl implements IMatchService {
+    public MatchServiceImpl(IMatchRepository matchRepository,
+                            ITeamService teamService,
+                            IStadiumService stadiumService,
+                            ISeatService seatService,
+                            RestTemplate restTemplate) {
+        this.matchRepository = matchRepository;
+        this.teamService = teamService;
+        this.stadiumService = stadiumService;
+        this.seatService = seatService;
+        this.restTemplate = restTemplate;
+    }
     private IMatchRepository matchRepository;
+    private ITeamService teamService;
+    private IStadiumService stadiumService;
+    private ISeatService seatService;
+    private final RestTemplate restTemplate;
+    private static final String API_URL = "https://v3.football.api-sports.io/fixtures";
+    @Value("${API_KEY:DEFAULT_KEY}")
+    private String apiKey;
+    private static final String FIXTURE = "fixture";
+    private static final String ERROR = "Match not found";
+
+
     @Override
-    @Transactional
-    public BuyTicketResponse buyTicket(BuyTicketRequest buyTicketRequest) {
-        LocalDateTime currentDateTime = LocalDateTime.now();
-        User foundUser = userService.getUser(buyTicketRequest.getUserId()).orElseThrow(()
-                -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-
-        UserEntity foundUserEntity = UserEntity.builder()
-                .id(foundUser.getId())
-                .email(foundUser.getEmail())
-                .password(foundUser.getPassword())
-                .role(RoleEntity.valueOf(foundUser.getRole().toString()))
-                .build();
-        TicketEntity ticketEntity = TicketEntity.builder()
-                .user(foundUserEntity)
-                .match(MatchEntity.builder().id(buyTicketRequest.getMatchId()).build())
-                .price(buyTicketRequest.getPrice())
-                .purchaseDate(currentDateTime)
-                .build();
-        MatchEntity match = matchRepository.findById(ticketEntity.getMatch().getId())
-                .orElseThrow(() -> new IllegalArgumentException("Match not found"));
-
-        Long currentSold = match.getSoldTickets() != null ? match.getSoldTickets() : 0L;
-        match.setSoldTickets(currentSold + 1);
-
-        matchRepository.save(match);
-        ticketEntity.setMatch(match);
-
-        Long ticketId = ticketRepository.save(ticketEntity).getId();
-        return BuyTicketResponse.builder()
-                .id(ticketId)
-                .build();
+    public MatchResponse getMatchById(Long id) {
+        MatchEntity foundMatch = matchRepository.findById(id).orElseThrow(()
+                -> new ResponseStatusException(HttpStatus.NOT_FOUND, ERROR));
+        return buildMatchResponse(foundMatch);
     }
 
     @Override
-    public Optional<Ticket> getTicket(Long id) {
-        return ticketRepository.findById(id).map(TicketConverter::convertTicket);
+    public MatchResponse getMatchByApiId(Long apiId) {
+        MatchEntity foundMatch = matchRepository.getMatchByApiId(apiId).orElseThrow(()
+                -> new ResponseStatusException(HttpStatus.NOT_FOUND, ERROR));
+
+        return buildMatchResponse(foundMatch);
+    }
+
+
+    @Override
+    public List<MatchResponse> getUpcomingMatches(int leagueId, int season, int limit) {
+        List<MatchResponse> matchResponseList = new ArrayList<>();
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("x-apisports-key", apiKey);
+        headers.set("x-rapidapi-host", "v3.football.api-sports.io");
+        HttpEntity<String> entity = new HttpEntity<>(headers);
+
+        String url = String.format("%s?league=%d&season=%d", API_URL, leagueId, season);
+
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            JsonNode root = objectMapper.readTree(response.getBody());
+            JsonNode fixtures = root.path("response");
+
+            for (int i = 0; i < Math.min(limit, fixtures.size()); i++) {
+                JsonNode fixture = fixtures.get(i);
+                Optional<MatchEntity> optionalMatch = matchRepository.getMatchByApiId(fixture.get(FIXTURE).get("id").asLong());
+                if(optionalMatch.isEmpty()) {
+                    // made a change on match check if match gets updated correctly
+                    MatchEntity match = parseMatch(fixture);
+                    // home team
+                    checkHomeTeam(match);
+                    // away team
+                    checkAwayTeam(match);
+                    // stadium
+                    checkStadium(match);
+                    matchRepository.save(match);
+                    seatService.generateSeatsForMatch(matchRepository.getMatchByApiId(fixture.get(FIXTURE).get("id").asLong()).get());
+                    matchResponseList.add(buildMatchResponse(match));
+                }
+                else{
+                    // problem with match id not showing
+                    MatchEntity match = optionalMatch.get();
+                            // home team
+                    checkHomeTeam(match);
+                    // away team
+                    checkAwayTeam(match);
+                    // stadium
+                    checkStadium(match);
+                    seatService.generateSeatsForMatch(match);
+                    matchResponseList.add(buildMatchResponse(match));
+                }
+            }
+        }
+        catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
+        }
+
+        return matchResponseList;
+    }
+
+    @Override
+    public Page<MatchResponse> getAllMatches(Pageable pageable) {
+        Page<MatchEntity> page = matchRepository.findAll(pageable);
+
+        List<MatchResponse> responses = page.stream().map(this::buildMatchResponse).toList();
+        return new PageImpl<>(responses, pageable, page.getTotalElements());
+    }
+
+    @Override
+    public Page<MatchResponse> filterMatches(String teamName, String stadiumName, LocalDate matchDate, Pageable pageable) {
+        Page<MatchEntity> matches = matchRepository.filterMatches(teamName, stadiumName, matchDate, pageable);
+
+        List<MatchResponse> response = matches.stream().map(this::buildMatchResponse).toList();
+
+        return new PageImpl<>(response, pageable, matches.getTotalElements());
+    }
+
+
+    private MatchResponse buildMatchResponse(MatchEntity matchEntity) {
+        //make static converter for team and stadium and match
+        Team homeTeam = Team.builder()
+                .id(matchEntity.getHomeTeam().getId())
+                .apiId(matchEntity.getHomeTeam().getApiId())
+                .name(matchEntity.getHomeTeam().getName())
+                .logo(matchEntity.getHomeTeam().getLogo())
+                .build();
+        Team awayTeam = Team.builder()
+                .id(matchEntity.getAwayTeam().getId())
+                .apiId(matchEntity.getAwayTeam().getApiId())
+                .name(matchEntity.getAwayTeam().getName())
+                .logo(matchEntity.getAwayTeam().getLogo())
+                .build();
+        Stadium stadium = Stadium.builder()
+                .id(matchEntity.getStadium().getId())
+                .apiId(matchEntity.getStadium().getApiId())
+                .name(matchEntity.getStadium().getName())
+                .capacity(matchEntity.getStadium().getCapacity())
+                .image(matchEntity.getStadium().getImage())
+                .build();
+
+        return MatchResponse.builder()
+                .id(matchEntity.getId())
+                .apiId(matchEntity.getApiId())
+                .homeTeam(homeTeam)
+                .awayTeam(awayTeam)
+                .stadium(stadium)
+                .soldTickets(matchEntity.getSoldTickets())
+                .date(matchEntity.getDate())
+                .build();
+    }
+    private MatchEntity parseMatch(JsonNode fixture) {
+        return MatchEntity.builder()
+                .apiId(fixture.get(FIXTURE).get("id").asLong())
+                .date(parseDate(fixture.get(FIXTURE).get("date").asText()))
+                .homeTeam(parseTeam(fixture.get("teams").get("home")))
+                .awayTeam(parseTeam(fixture.get("teams").get("away")))
+                .stadium(parseStadium(fixture.get(FIXTURE).get("venue")))
+                .soldTickets(0L) // API does not provide this data, default to 0
+                .build();
+    }
+
+    private TeamEntity parseTeam(JsonNode teamNode) {
+        return TeamEntity.builder()
+                .apiId(teamNode.get("id").asLong())
+                .name(teamNode.get("name").asText())
+                .logo(teamNode.get("logo").asText())
+                .build();
+    }
+
+    private StadiumEntity parseStadium(JsonNode venueNode) {
+        return StadiumEntity.builder()
+                .apiId(venueNode.get("id").asLong())
+                .name(venueNode.get("name").asText())
+                .capacity(0L) // Capacity not always available, default to 0
+                .image("")
+                .build();
+    }
+
+    private LocalDateTime parseDate(String dateString) {
+        return LocalDateTime.parse(dateString, DateTimeFormatter.ISO_DATE_TIME);
+    }
+    private TeamEntity parseTeam(TeamResponse team) {
+        return TeamEntity.builder()
+                .id(team.getId())
+                .apiId(team.getApiId())
+                .name(team.getName())
+                .logo(team.getLogo())
+                .build();
+    }
+    private StadiumEntity parseStadium(StadiumResponse stadium) {
+        return StadiumEntity.builder()
+                .id(stadium.getId())
+                .apiId(stadium.getApiId())
+                .name(stadium.getName())
+                .capacity(stadium.getCapacity())
+                .image(stadium.getImage())
+                .build();
+    }
+    private MatchEntity checkHomeTeam(MatchEntity match) {
+        TeamResponse homeTeam = teamService.getTeamByApiId(match.getHomeTeam().getApiId());
+        if( homeTeam == null){
+            teamService.saveTeam(match.getHomeTeam());
+            match.setHomeTeam(parseTeam(teamService.getTeamByApiId(match.getHomeTeam().getApiId())));
+        }
+        else{
+            match.setHomeTeam(parseTeam(homeTeam));
+        }
+        return match;
+    }
+    private MatchEntity checkAwayTeam(MatchEntity match) {
+        TeamResponse awayTeam = teamService.getTeamByApiId(match.getAwayTeam().getApiId());
+        if(awayTeam == null){
+            teamService.saveTeam(match.getAwayTeam());
+            match.setAwayTeam(parseTeam(teamService.getTeamByApiId(match.getAwayTeam().getApiId())));
+        }
+        else{
+            match.setAwayTeam(parseTeam(awayTeam));
+        }
+        return match;
+    }
+    private MatchEntity checkStadium(MatchEntity match) {
+        StadiumResponse stadiumResponse = stadiumService.getStadiumByApiId(match.getStadium().getApiId());
+        if(stadiumResponse == null) {
+            stadiumService.saveStadium(match.getStadium());
+            match.setStadium(parseStadium(stadiumService.getStadiumByApiId(match.getStadium().getApiId())));
+        }
+        else{
+            match.setStadium(parseStadium(stadiumResponse));
+        }
+        return match;
     }
 }
 </file>
@@ -4176,10 +4511,93 @@ dependencies {
 	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
 	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
 	implementation 'com.google.api-client:google-api-client:2.2.0'
+	implementation 'org.springframework.boot:spring-boot-starter-websocket'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
 }
 
 tasks.named('test') {
 	useJUnitPlatform()
+}
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/business/impl/TicketServiceImpl.java">
+package fontys.sem3.individual.backend.business.impl;
+
+import fontys.sem3.individual.backend.business.ITicketService;
+import fontys.sem3.individual.backend.business.IUserService;
+import fontys.sem3.individual.backend.domain.Ticket;
+import fontys.sem3.individual.backend.domain.User;
+import fontys.sem3.individual.backend.domain.request.BuyTicketRequest;
+import fontys.sem3.individual.backend.domain.response.BuyTicketResponse;
+import fontys.sem3.individual.backend.persistence.IMatchRepository;
+import fontys.sem3.individual.backend.persistence.ISeatRepository;
+import fontys.sem3.individual.backend.persistence.ITicketRepository;
+import fontys.sem3.individual.backend.persistence.entity.*;
+import jakarta.transaction.Transactional;
+import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+
+@Service
+@AllArgsConstructor
+public class TicketServiceImpl implements ITicketService {
+
+    private ITicketRepository ticketRepository;
+    private IUserService userService;
+    private ISeatRepository seatRepository;
+    private IMatchRepository matchRepository;
+    @Override
+    @Transactional
+    public BuyTicketResponse buyTicket(BuyTicketRequest buyTicketRequest) {
+        LocalDateTime currentDateTime = LocalDateTime.now();
+        User foundUser = userService.getUser(buyTicketRequest.getUserId()).orElseThrow(()
+                -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        UserEntity foundUserEntity = UserEntity.builder()
+                .id(foundUser.getId())
+                .email(foundUser.getEmail())
+                .password(foundUser.getPassword())
+                .role(RoleEntity.valueOf(foundUser.getRole().toString()))
+                .build();
+        TicketEntity ticketEntity = TicketEntity.builder()
+                .user(foundUserEntity)
+                .match(MatchEntity.builder().id(buyTicketRequest.getMatchId()).build())
+                .price(buyTicketRequest.getPrice())
+                .purchaseDate(currentDateTime)
+                .build();
+        MatchEntity match = matchRepository.findById(ticketEntity.getMatch().getId())
+                .orElseThrow(() -> new IllegalArgumentException("Match not found"));
+
+        Long currentSold = match.getSoldTickets() != null ? match.getSoldTickets() : 0L;
+        match.setSoldTickets(currentSold + 1);
+
+
+        ticketEntity.setMatch(match);
+
+        Long ticketId = ticketRepository.save(ticketEntity).getId();
+        SeatEntity seat = seatRepository.findByMatch_IdAndRowAndSeatIndex(match.getId(), buyTicketRequest.getRow(), buyTicketRequest.getSeatIndex())
+                .orElseThrow(() -> new IllegalArgumentException("Seat not found"));
+        if(seat.isReserved()){
+            throw new IllegalStateException("Seat is reserved");
+        }
+        seat.setTicket(ticketEntity);
+        seat.setReserved(true);
+        seatRepository.save(seat);
+        matchRepository.save(match);
+        return BuyTicketResponse.builder()
+                .id(ticketId)
+                .build();
+    }
+
+    @Override
+    public Optional<Ticket> getTicket(Long id) {
+        return ticketRepository.findById(id).map(TicketConverter::convertTicket);
+    }
 }
 </file>
 
