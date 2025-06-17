@@ -1,17 +1,18 @@
 package fontys.sem3.individual.backend.business.impl;
 
+import fontys.sem3.individual.backend.business.ISeatService;
 import fontys.sem3.individual.backend.business.IStadiumService;
 import fontys.sem3.individual.backend.business.ITeamService;
 import fontys.sem3.individual.backend.domain.response.MatchResponse;
 import fontys.sem3.individual.backend.domain.response.StadiumResponse;
 import fontys.sem3.individual.backend.domain.response.TeamResponse;
 import fontys.sem3.individual.backend.persistence.IMatchRepository;
+import fontys.sem3.individual.backend.persistence.ITeamRepository;
 import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
 import fontys.sem3.individual.backend.persistence.entity.StadiumEntity;
 import fontys.sem3.individual.backend.persistence.entity.TeamEntity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -23,6 +24,8 @@ import java.util.List;
 import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,9 +35,13 @@ class MatchServiceImplTest {
     @Mock
     private ITeamService teamService;
     @Mock
+    private ITeamRepository teamRepository;
+    @Mock
     private IStadiumService stadiumService;
     @Mock
     private RestTemplate restTemplate;
+    @Mock
+    ISeatService seatService;
 
     @InjectMocks
     private MatchServiceImpl matchService;
@@ -115,44 +122,41 @@ class MatchServiceImplTest {
         assertThat(exception.getReason()).isEqualTo("Match not found");
     }
 
- //   @Test
+    @Test
     void getUpcomingMatches_ShouldReturnLimitedMatches_WhenApiResponseIsValid() throws Exception {
         // Arrange
         String apiResponse = """
+    {
+      "response": [
         {
-          "response": [
-            {
-              "fixture": {
-                "id": 555,
-                "date": "2025-06-01T20:00:00+00:00",
-                "venue": {
-                  "id": 301,
-                  "name": "Stadium"
-                }
-              },
-              "teams": {
-                "home": { "id": 201, "name": "Team A", "logo": "logoA" },
-                "away": { "id": 202, "name": "Team B", "logo": "logoB" }
-              }
+          "fixture": {
+            "id": 555,
+            "date": "2025-06-01T20:00:00+00:00",
+            "venue": {
+              "id": 301,
+              "name": "Stadium"
             }
-          ]
+          },
+          "teams": {
+            "home": { "id": 201, "name": "Team A", "logo": "logoA" },
+            "away": { "id": 202, "name": "Team B", "logo": "logoB" }
+          }
         }
-        """;
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("x-apisports-key", "someKey");
+      ]
+    }
+    """;
 
         when(restTemplate.exchange(
-                ArgumentMatchers.anyString(),
-                ArgumentMatchers.eq(HttpMethod.GET),
-                ArgumentMatchers.any(HttpEntity.class),
-                ArgumentMatchers.eq(String.class)
+                anyString(),
+                eq(HttpMethod.GET),
+                any(HttpEntity.class),
+                eq(String.class)
         )).thenReturn(new ResponseEntity<>(apiResponse, HttpStatus.OK));
-
 
         TeamResponse savedTeamA = new TeamResponse(1L, 201L, "Team A", "logoA");
         TeamResponse savedTeamB = new TeamResponse(2L, 202L, "Team B", "logoB");
 
+        // Simulate first call returns null (team doesn't exist), second call returns saved team
         when(teamService.getTeamByApiId(201L))
                 .thenReturn(null)
                 .thenReturn(savedTeamA);
@@ -165,6 +169,22 @@ class MatchServiceImplTest {
                 .thenReturn(null)
                 .thenReturn(new StadiumResponse(1L, 301L, "Stadium", 0L, ""));
 
+        doNothing().when(seatService).generateSeatsForMatch(any(MatchEntity.class));
+
+        MatchEntity mockMatch = MatchEntity.builder()
+                .id(1L)
+                .apiId(555L)
+                .homeTeam(new TeamEntity(1L, 201L, "Team A", "logoA"))
+                .awayTeam(new TeamEntity(2L, 202L, "Team B", "logoB"))
+                .stadium(new StadiumEntity(1L, 301L, "Stadium", 0L, ""))
+                .soldTickets(0L)
+                .date(LocalDateTime.of(2025, 6, 1, 20, 0))
+                .build();
+
+        when(matchRepository.getMatchByApiId(555L))
+                .thenReturn(Optional.empty())
+                .thenReturn(Optional.of(mockMatch));;
+
         // Act
         List<MatchResponse> matches = matchService.getUpcomingMatches(1, 2025, 1);
 
@@ -172,66 +192,76 @@ class MatchServiceImplTest {
         assertThat(matches).hasSize(1);
         assertThat(matches.get(0).getApiId()).isEqualTo(555L);
     }
+
     @Test
     void getUpcomingMatches_ShouldThrowException_WhenJsonIsInvalid() {
         // Arrange
         when(restTemplate.exchange(
-                ArgumentMatchers.anyString(),
-                ArgumentMatchers.eq(HttpMethod.GET),
-                ArgumentMatchers.any(),
-                ArgumentMatchers.eq(String.class)
+                anyString(),
+                eq(HttpMethod.GET),
+                any(),
+                eq(String.class)
         )).thenReturn(new ResponseEntity<>("invalid_json", HttpStatus.OK));
 
         // Act & Assert
         assertThrows(ResponseStatusException.class, () ->
                 matchService.getUpcomingMatches(1, 2025, 1));
     }
-   // @Test
+    @Test
     void getUpcomingMatches_ShouldReturnLimitedMatches_WhenApiResponseIsValidAndTeamsAndStadiumsAreInRepository() throws Exception {
         // Arrange
         String apiResponse = """
+    {
+      "response": [
         {
-          "response": [
-            {
-              "fixture": {
-                "id": 555,
-                "date": "2025-06-01T20:00:00+00:00",
-                "venue": {
-                  "id": 301,
-                  "name": "Stadium"
-                }
-              },
-              "teams": {
-                "home": { "id": 201, "name": "Team A", "logo": "logoA" },
-                "away": { "id": 202, "name": "Team B", "logo": "logoB" }
-              }
+          "fixture": {
+            "id": 555,
+            "date": "2025-06-01T20:00:00+00:00",
+            "venue": {
+              "id": 301,
+              "name": "Stadium"
             }
-          ]
+          },
+          "teams": {
+            "home": { "id": 201, "name": "Team A", "logo": "logoA" },
+            "away": { "id": 202, "name": "Team B", "logo": "logoB" }
+          }
         }
-        """;
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("x-apisports-key", "someKey");
+      ]
+    }
+    """;
 
         when(restTemplate.exchange(
-                ArgumentMatchers.anyString(),
-                ArgumentMatchers.eq(HttpMethod.GET),
-                ArgumentMatchers.any(HttpEntity.class),
-                ArgumentMatchers.eq(String.class)
+                anyString(),
+                eq(HttpMethod.GET),
+                any(HttpEntity.class),
+                eq(String.class)
         )).thenReturn(new ResponseEntity<>(apiResponse, HttpStatus.OK));
-
 
         TeamResponse savedTeamA = new TeamResponse(1L, 201L, "Team A", "logoA");
         TeamResponse savedTeamB = new TeamResponse(2L, 202L, "Team B", "logoB");
 
-        when(teamService.getTeamByApiId(201L))
-                .thenReturn(savedTeamA);
-
-        when(teamService.getTeamByApiId(202L))
-                .thenReturn(savedTeamB);
+        when(teamService.getTeamByApiId(201L)).thenReturn(savedTeamA);
+        when(teamService.getTeamByApiId(202L)).thenReturn(savedTeamB);
 
         when(stadiumService.getStadiumByApiId(301L))
                 .thenReturn(new StadiumResponse(1L, 301L, "Stadium", 0L, ""));
+
+        doNothing().when(seatService).generateSeatsForMatch(any(MatchEntity.class));
+
+        MatchEntity mockMatch = MatchEntity.builder()
+                .id(1L)
+                .apiId(555L)
+                .homeTeam(new TeamEntity(1L, 201L, "Team A", "logoA"))
+                .awayTeam(new TeamEntity(2L, 202L, "Team B", "logoB"))
+                .stadium(new StadiumEntity(1L, 301L, "Stadium", 0L, ""))
+                .soldTickets(0L)
+                .date(LocalDateTime.of(2025, 6, 1, 20, 0))
+                .build();
+
+        when(matchRepository.getMatchByApiId(555L))
+                .thenReturn(Optional.empty())
+                .thenReturn(Optional.of(mockMatch));
 
         // Act
         List<MatchResponse> matches = matchService.getUpcomingMatches(1, 2025, 1);
@@ -241,29 +271,31 @@ class MatchServiceImplTest {
         assertThat(matches.get(0).getApiId()).isEqualTo(555L);
     }
 
-//    @Test
+
+    @Test
     void getUpcomingMatches_ShouldReturnLimitedMatches_WhenApiResponseIsValidAndMatchAreInRepository() throws Exception {
         // Arrange
         String apiResponse = """
+    {
+      "response": [
         {
-          "response": [
-            {
-              "fixture": {
-                "id": 555,
-                "date": "2025-06-01T20:00:00+00:00",
-                "venue": {
-                  "id": 301,
-                  "name": "Stadium"
-                }
-              },
-              "teams": {
-                "home": { "id": 201, "name": "Team A", "logo": "logoA" },
-                "away": { "id": 202, "name": "Team B", "logo": "logoB" }
-              }
+          "fixture": {
+            "id": 555,
+            "date": "2025-06-01T20:00:00+00:00",
+            "venue": {
+              "id": 301,
+              "name": "Stadium"
             }
-          ]
+          },
+          "teams": {
+            "home": { "id": 201, "name": "Team A", "logo": "logoA" },
+            "away": { "id": 202, "name": "Team B", "logo": "logoB" }
+          }
         }
-        """;
+      ]
+    }
+    """;
+
         MatchEntity mockMatch = MatchEntity.builder()
                 .id(1L)
                 .apiId(555L)
@@ -274,18 +306,43 @@ class MatchServiceImplTest {
                 .date(LocalDateTime.now())
                 .build();
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("x-apisports-key", "someKey");
-
         when(restTemplate.exchange(
-                ArgumentMatchers.anyString(),
-                ArgumentMatchers.eq(HttpMethod.GET),
-                ArgumentMatchers.any(HttpEntity.class),
-                ArgumentMatchers.eq(String.class)
+                anyString(),
+                eq(HttpMethod.GET),
+                any(HttpEntity.class),
+                eq(String.class)
         )).thenReturn(new ResponseEntity<>(apiResponse, HttpStatus.OK));
 
-        when(matchRepository.getMatchByApiId(555L)).thenReturn(Optional.ofNullable(mockMatch));
+        when(matchRepository.getMatchByApiId(555L)).thenReturn(Optional.of(mockMatch));
 
+        doNothing().when(seatService).generateSeatsForMatch(any(MatchEntity.class));
+
+        TeamResponse teamResponse = TeamResponse.builder()
+                .id(1L)
+                .apiId(201L)
+                .name("Home")
+                .logo("logo1")
+                .build();
+
+        when(teamService.getTeamByApiId(201L)).thenReturn(teamResponse);
+        when(teamService.getTeamByApiId(202L)).thenReturn(
+                TeamResponse.builder()
+                        .id(2L)
+                        .apiId(202L)
+                        .name("Away")
+                        .logo("logo2")
+                        .build()
+        );
+
+        when(stadiumService.getStadiumByApiId(301L)).thenReturn(null);
+        StadiumResponse stadiumResponse = StadiumResponse.builder()
+                .id(1L)
+                .apiId(301L)
+                .name("Cool Stadium")
+                .capacity(50000L)
+                .image("stadium.jpg")
+                .build();
+        when(stadiumService.getStadiumByApiId(301L)).thenReturn(stadiumResponse);
         // Act
         List<MatchResponse> matches = matchService.getUpcomingMatches(1, 2025, 1);
 

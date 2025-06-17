@@ -16,8 +16,7 @@ import java.util.Collections;
 public class GoogleTokenVerifierImpl implements IGoogleTokenVerifier {
 
     private final GoogleIdTokenVerifier verifier;
-
-
+    
     public GoogleTokenVerifierImpl() throws GeneralSecurityException, IOException {
         this.verifier = new GoogleIdTokenVerifier.Builder(
                 GoogleNetHttpTransport.newTrustedTransport(),

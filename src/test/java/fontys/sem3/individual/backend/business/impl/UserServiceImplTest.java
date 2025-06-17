@@ -2,6 +2,7 @@ package fontys.sem3.individual.backend.business.impl;
 
 import fontys.sem3.individual.backend.domain.Role;
 import fontys.sem3.individual.backend.domain.User;
+import fontys.sem3.individual.backend.domain.request.ChangePasswordRequest;
 import fontys.sem3.individual.backend.domain.request.CreateUserRequest;
 import fontys.sem3.individual.backend.domain.request.UpdateUserRequest;
 import fontys.sem3.individual.backend.domain.response.CreateUserResponse;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 import static org.mockito.Mockito.*;
 
@@ -29,6 +31,8 @@ class UserServiceImplTest {
     private IUserRepository userRepository;
     @InjectMocks
     private UserServiceImpl userService;
+    @Mock
+    private PasswordEncoder passwordEncoder;
 
 
     @BeforeEach
@@ -176,5 +180,70 @@ class UserServiceImplTest {
         verify(userRepository, times(1)).getUserByEmail("test@example.com");
         assertFalse(user.isPresent());
     }
+    @Test
+    void changePassword_ShouldSucceed_WhenEmailAndOldPasswordAreCorrect() {
+        // Arrange
+        ChangePasswordRequest request = new ChangePasswordRequest(
+                "test@mail.com", "oldPassword", "newPassword"
+        );
+
+        UserEntity user = UserEntity.builder()
+                .id(1L)
+                .email("test@mail.com")
+                .password("hashedOldPassword")
+                .build();
+
+        when(userRepository.getUserByEmail("test@mail.com")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("oldPassword", "hashedOldPassword")).thenReturn(true);
+        when(passwordEncoder.encode("newPassword")).thenReturn("hashedNewPassword");
+
+        // Act
+        boolean result = userService.changePassword(request);
+
+        // Assert
+        assertTrue(result);
+        verify(userRepository).save(user);
+        assertEquals("hashedNewPassword", user.getPassword());
+    }
+    @Test
+    void changePassword_ShouldFail_WhenUserNotFound() {
+        // Arrange
+        ChangePasswordRequest request = new ChangePasswordRequest(
+                "notfound@mail.com", "irrelevant", "newPassword"
+        );
+
+        when(userRepository.getUserByEmail("notfound@mail.com")).thenReturn(Optional.empty());
+
+        // Act
+        boolean result = userService.changePassword(request);
+
+        // Assert
+        assertFalse(result);
+        verify(userRepository, never()).save(any());
+    }
+    @Test
+    void changePassword_ShouldFail_WhenOldPasswordDoesNotMatch() {
+        // Arrange
+        ChangePasswordRequest request = new ChangePasswordRequest(
+                "test@mail.com", "wrongOldPassword", "newPassword"
+        );
+
+        UserEntity user = UserEntity.builder()
+                .id(1L)
+                .email("test@mail.com")
+                .password("hashedOldPassword")
+                .build();
+
+        when(userRepository.getUserByEmail("test@mail.com")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("wrongOldPassword", "hashedOldPassword")).thenReturn(false);
+
+        // Act
+        boolean result = userService.changePassword(request);
+
+        // Assert
+        assertFalse(result);
+        verify(userRepository, never()).save(any());
+    }
+
 
 }

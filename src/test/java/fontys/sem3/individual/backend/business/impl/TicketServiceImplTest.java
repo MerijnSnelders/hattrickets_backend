@@ -7,6 +7,7 @@ import fontys.sem3.individual.backend.domain.User;
 import fontys.sem3.individual.backend.domain.request.BuyTicketRequest;
 import fontys.sem3.individual.backend.domain.response.BuyTicketResponse;
 import fontys.sem3.individual.backend.persistence.IMatchRepository;
+import fontys.sem3.individual.backend.persistence.ISeatRepository;
 import fontys.sem3.individual.backend.persistence.ITicketRepository;
 import fontys.sem3.individual.backend.persistence.IUserRepository;
 import fontys.sem3.individual.backend.persistence.entity.*;
@@ -38,68 +39,87 @@ class TicketServiceImplTest {
 
     @Mock
     private IMatchRepository matchRepository;
+    @Mock
+    private ISeatRepository seatRepository;
 
     @InjectMocks
     private TicketServiceImpl ticketService;
 
 
-  //  @Test
+
+   @Test
     void buyTicket_ShouldCreateTicketAndReturnId() {
         // Arrange
         Long userId = 1L;
         Long matchId = 2L;
         BigDecimal price = BigDecimal.valueOf(25.5);
+        String row = "A";
+        int seatIndex = 1;
 
-//        BuyTicketRequest request = new BuyTicketRequest(userId, matchId, price);
+        BuyTicketRequest request = new BuyTicketRequest(userId, matchId, price, row, seatIndex);
 
         User user = new User(userId, "test@mail.com", "secret", Role.USER);
         MatchEntity matchEntity = MatchEntity.builder().id(matchId).soldTickets(5L).build();
         TicketEntity savedTicket = TicketEntity.builder().id(10L).build();
-
+        SeatEntity seat = SeatEntity.builder()
+                .id(100L)
+                .row(row)
+                .seatIndex(seatIndex)
+                .match(matchEntity)
+                .isReserved(false)
+                .build();
         when(userService.getUser(userId)).thenReturn(Optional.of(user));
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(matchEntity));
         when(ticketRepository.save(any(TicketEntity.class))).thenReturn(savedTicket);
+        when(seatRepository.findByMatch_IdAndRowAndSeatIndex(matchId, row, seatIndex)).thenReturn(Optional.of(seat));
 
         // Act
- //       BuyTicketResponse response = ticketService.buyTicket(request);
+        BuyTicketResponse response = ticketService.buyTicket(request);
 
         // Assert
-  //      assertNotNull(response);
-    //    assertEquals(10L, response.getId());
+        assertNotNull(response);
+        assertEquals(10L, response.getId());
         verify(matchRepository).save(any(MatchEntity.class));
         verify(ticketRepository).save(any(TicketEntity.class));
-    }
-//    @Test
+        verify(seatRepository).save(any(SeatEntity.class));
+   }
+    @Test
     void buyTicket_UserNotFound_ThrowsException() {
         // Arrange
         Long userId = 1L;
-    //    BuyTicketRequest request = new BuyTicketRequest(userId, 2L, BigDecimal.valueOf(25.5));
+        String row = "A";
+        int seatIndex = 1;
+
+        BuyTicketRequest request = new BuyTicketRequest(userId, 2L, BigDecimal.valueOf(25.5), row, seatIndex);
 
         when(userService.getUser(userId)).thenReturn(Optional.empty());
 
-        // Act + Assert
-      //  ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-        //        () -> ticketService.buyTicket(request));
+       // Act + Assert
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> ticketService.buyTicket(request));
 
-       // assertEquals("404 NOT_FOUND \"User not found\"", ex.getMessage());
+        assertEquals("404 NOT_FOUND \"User not found\"", ex.getMessage());
         verify(ticketRepository, never()).save(any());
     }
- //   @Test
+    @Test
     void buyTicket_MatchNotFound_ThrowsException() {
         // Arrange
         Long userId = 1L;
         Long matchId = 2L;
-//        BuyTicketRequest request = new BuyTicketRequest(userId, matchId, BigDecimal.valueOf(25.5));
+        String row = "A";
+        int seatIndex = 1;
+
+        BuyTicketRequest request = new BuyTicketRequest(userId, matchId, BigDecimal.valueOf(25.5), row, seatIndex);
 
         User user = new User(userId, "test@mail.com", "pw", Role.USER);
         when(userService.getUser(userId)).thenReturn(Optional.of(user));
         when(matchRepository.findById(matchId)).thenReturn(Optional.empty());
 
         // Act + Assert
-    //   IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-      //          () -> ticketService.buyTicket(request));
+       IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> ticketService.buyTicket(request));
 
-  //      assertEquals("Match not found", ex.getMessage());
+        assertEquals("Match not found", ex.getMessage());
         verify(ticketRepository, never()).save(any());
     }
 

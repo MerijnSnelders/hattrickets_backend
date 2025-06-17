@@ -6,12 +6,9 @@ import fontys.sem3.individual.backend.persistence.IStadiumRepository;
 import fontys.sem3.individual.backend.persistence.entity.StadiumEntity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -30,6 +27,7 @@ class StadiumServiceImplTest {
 
     @InjectMocks
     private StadiumServiceImpl stadiumService;
+
     @Test
     void getStadiumById_ShouldReturnStadiumResponse() {
         // Arrange
@@ -82,17 +80,112 @@ class StadiumServiceImplTest {
     }
 
 
- //   @Test
-    void saveStadium_ShouldSaveToRepository() {
+    @Test
+    void saveStadium_WithImage_ShouldSaveToRepository() {
+        StadiumEntity stadium = StadiumEntity.builder()
+                .id(1L)
+                .apiId(100L)
+                .name("TestStadium")
+                .image("some-image-url")
+                .capacity(1000L)
+                .build();
+
+        stadiumService.saveStadium(stadium);
+
+        verify(stadiumRepository).save(stadium);
+        verify(restTemplate, never()).exchange(anyString(), any(), any(), eq(String.class));
+    }
+    @Test
+    void saveStadium_WithoutImage_ShouldFetchFromApiAndSave() {
         // Arrange
-        StadiumEntity stadiumEntity = new StadiumEntity();
+        StadiumEntity stadium = StadiumEntity.builder()
+                .id(1L)
+                .apiId(200L)
+                .name("API Stadium")
+                .image("") // no image
+                .build();
+
+        String apiResponse = """
+    {
+      "response": [
+        {
+          "id": 200,
+          "name": "API Stadium",
+          "capacity": 25000,
+          "image": "api-stadium.jpg"
+        }
+      ]
+    }
+    """;
+
+        when(restTemplate.exchange(
+                ArgumentMatchers.contains("id=200"),
+                ArgumentMatchers.eq(HttpMethod.GET),
+                ArgumentMatchers.any(HttpEntity.class),
+                ArgumentMatchers.eq(String.class)
+        )).thenReturn(new ResponseEntity<>(apiResponse, HttpStatus.OK));
 
         // Act
-        stadiumService.saveStadium(stadiumEntity);
+        stadiumService.saveStadium(stadium);
 
         // Assert
-        verify(stadiumRepository, times(1)).save(stadiumEntity);
+        ArgumentCaptor<StadiumEntity> stadiumCaptor = ArgumentCaptor.forClass(StadiumEntity.class);
+        verify(stadiumRepository).save(stadiumCaptor.capture());
+
+        StadiumEntity saved = stadiumCaptor.getValue();
+        assertEquals("API Stadium", saved.getName());
+        assertEquals(25000L, saved.getCapacity());
+        assertEquals("api-stadium.jpg", saved.getImage());
     }
+    @Test
+    void saveStadium_WithoutImage_EmptyApiResponse_ShouldThrowException() {
+        // Arrange
+        StadiumEntity stadium = StadiumEntity.builder()
+                .id(1L)
+                .apiId(999L)
+                .name("EmptyResponse")
+                .image("")
+                .build();
+
+        String apiResponse = """
+    {
+      "response": []
+    }
+    """;
+
+        when(restTemplate.exchange(
+                ArgumentMatchers.contains("id=999"),
+                ArgumentMatchers.eq(HttpMethod.GET),
+                ArgumentMatchers.any(HttpEntity.class),
+                ArgumentMatchers.eq(String.class)
+        )).thenReturn(new ResponseEntity<>(apiResponse, HttpStatus.OK));
+
+        // Act + Assert
+        assertThrows(IndexOutOfBoundsException.class, () -> stadiumService.saveStadium(stadium));
+        verify(stadiumRepository, never()).save(any());
+    }
+    @Test
+    void saveStadium_WithoutImage_ApiThrowsException_ShouldPropagate() {
+        // Arrange
+        StadiumEntity stadium = StadiumEntity.builder()
+                .id(1L)
+                .apiId(888L)
+                .name("Failing")
+                .image("")
+                .build();
+
+        when(restTemplate.exchange(
+                anyString(),
+                eq(HttpMethod.GET),
+                any(HttpEntity.class),
+                eq(String.class)
+        )).thenThrow(new RuntimeException("API failure"));
+
+        // Act + Assert
+        assertThrows(RuntimeException.class, () -> stadiumService.saveStadium(stadium));
+        verify(stadiumRepository, never()).save(any());
+    }
+
 
     @Test
     void searchStadiums_ShouldReturnStadiums() {
