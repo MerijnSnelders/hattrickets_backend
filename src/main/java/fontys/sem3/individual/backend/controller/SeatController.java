@@ -1,19 +1,16 @@
 package fontys.sem3.individual.backend.controller;
 
 import fontys.sem3.individual.backend.business.ISeatService;
-import fontys.sem3.individual.backend.domain.Seat;
 import fontys.sem3.individual.backend.domain.SeatSelectionMessage;
 import fontys.sem3.individual.backend.domain.response.GetSeatsResponse;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.Principal;
+import java.time.LocalDateTime;
 
 
 @RestController
@@ -41,10 +38,11 @@ public class SeatController {
     public void selectSeat(@Payload SeatSelectionMessage message) {
         if (message.getStatus().equals("selected")) {
             seatService.selectSeatTemporarily(message.getMatchId(), message.getRow(), message.getSeatIndex(), message.getUserId());
+            LocalDateTime selectedUntil = LocalDateTime.now().plusMinutes(2);
+            message.setSelectedUntil(selectedUntil);
         } else if (message.getStatus().equals("available")) {
             seatService.releaseSeat(message.getMatchId(), message.getRow(), message.getSeatIndex(), message.getUserId());
         }
-        System.out.println("Sending seat update: " + message);
         messagingTemplate.convertAndSend("/topic/seats/" + message.getMatchId(), message);
     }
 }

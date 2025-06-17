@@ -75,17 +75,13 @@ public class UserController {
         }
         return ResponseEntity.ok().body(id);
     }
-
-//    @PostMapping("/logout")
-//    public ResponseEntity<Void> logout() {
-//        return ResponseEntity.ok()
-//                .header(HttpHeaders.SET_COOKIE, authService.logout())
-//                .build();
-//    }
-//
-//
-//    private ResponseCookie getCookie(String jwt){
-//        return authService.getCookie(jwt);
-//    }
-
+    @PutMapping("/changePassword")
+    public ResponseEntity<String> changePassword(@RequestBody ChangePasswordRequest request) {
+        boolean success = userService.changePassword(request);
+        if (success) {
+            return ResponseEntity.ok("Password changed successfully.");
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Old password is incorrect.");
+        }
+    }
 }

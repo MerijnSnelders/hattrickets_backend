@@ -3,7 +3,7 @@ package fontys.sem3.individual.backend.business.impl;
 import fontys.sem3.individual.backend.business.ISeatService;
 import fontys.sem3.individual.backend.domain.Match;
 import fontys.sem3.individual.backend.domain.Seat;
-import fontys.sem3.individual.backend.domain.Ticket;
+import fontys.sem3.individual.backend.domain.SeatSelectionMessage;
 import fontys.sem3.individual.backend.domain.response.GetSeatsResponse;
 import fontys.sem3.individual.backend.persistence.ISeatRepository;
 import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
@@ -13,6 +13,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -22,7 +23,8 @@ import java.util.concurrent.*;
 @Service
 @AllArgsConstructor
 public class SeatServiceImpl implements ISeatService {
-    ISeatRepository seatRepository;
+    private final ISeatRepository seatRepository;
+    private final SimpMessagingTemplate messagingTemplate;
     private final ConcurrentMap<String, Long> seatSelectionMap = new ConcurrentHashMap<>();
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
 
@@ -35,7 +37,6 @@ public class SeatServiceImpl implements ISeatService {
 
         if (!seatRepository.findByMatchId(match.getId()).isEmpty()) {
             return;
-          //  throw new IllegalStateException("Seats already generated for this match");
         }
         long capacity = stadium.getCapacity();
         int seatsPerRow = 3200; // A1–A3200
@@ -46,10 +47,10 @@ public class SeatServiceImpl implements ISeatService {
         for (int rowIndex = 0; rowIndex < totalRows; rowIndex++) {
             char rowLetter = (char) ('A' + rowIndex);
             for (int seatNum = 1; seatNum <= seatsPerRow; seatNum++) {
-                long seatIndex = rowIndex * seatsPerRow + seatNum;
+                long seatIndex = (long) rowIndex * seatsPerRow + seatNum;
                 if (seatIndex > capacity) break;
 
-                //String seatCode = rowLetter + String.valueOf(seatNum);
+
                 seats.add(SeatEntity.builder()
                         .match(match)
                         .row(String.valueOf(rowLetter))
@@ -97,13 +98,18 @@ public class SeatServiceImpl implements ISeatService {
             Long currentUserId = seatSelectionMap.get(key);
             if (currentUserId != null && currentUserId.equals(userId)) {
                 seatSelectionMap.remove(key);
-                System.out.println("⏱️ Stoel automatisch vrijgegeven: " + key);
+                SeatSelectionMessage autoReleaseMessage = SeatSelectionMessage.builder()
+                        .matchId(matchId)
+                        .row(row)
+                        .seatIndex(seatIndex)
+                        .status("available")
+                        .userId(-1L)
+                        .build();
+
+                messagingTemplate.convertAndSend("/topic/seats/" + matchId, autoReleaseMessage);
             }
         }, 2, TimeUnit.MINUTES);
     }
-    else{
-            System.out.println("⛔ Stoel al bezet door andere gebruiker: " + key);
-        }
     }
 
 
@@ -112,7 +118,7 @@ public class SeatServiceImpl implements ISeatService {
         Long currentUserId = seatSelectionMap.get(key);
         if (currentUserId != null && currentUserId.equals(userId)) {
             seatSelectionMap.remove(key);
-            System.out.println("❌ Stoel vrijgegeven door gebruiker: " + key);
+
         }
     }
     private GetSeatsResponse buildSeatsResponse(SeatEntity seat) {

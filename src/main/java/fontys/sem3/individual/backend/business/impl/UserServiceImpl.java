@@ -2,6 +2,7 @@ package fontys.sem3.individual.backend.business.impl;
 
 import fontys.sem3.individual.backend.business.IUserService;
 import fontys.sem3.individual.backend.domain.User;
+import fontys.sem3.individual.backend.domain.request.ChangePasswordRequest;
 import fontys.sem3.individual.backend.domain.request.CreateUserRequest;
 import fontys.sem3.individual.backend.domain.request.UpdateUserRequest;
 import fontys.sem3.individual.backend.domain.response.CreateUserResponse;
@@ -10,6 +11,7 @@ import fontys.sem3.individual.backend.persistence.entity.RoleEntity;
 import fontys.sem3.individual.backend.persistence.entity.UserEntity;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -20,6 +22,7 @@ import java.util.Optional;
 public class UserServiceImpl implements IUserService {
 
     private IUserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public Optional<User> getUser(Long id) {
@@ -55,5 +58,18 @@ public class UserServiceImpl implements IUserService {
     @Override
     public Optional<User> getUserByEmail(String email) {
         return UserConverter.convertOptionalUser(userRepository.getUserByEmail(email));
+    }
+    @Override
+    public boolean changePassword(ChangePasswordRequest request) {
+        Optional<UserEntity> userOpt = userRepository.getUserByEmail(request.getEmail());
+        if (userOpt.isPresent()) {
+            UserEntity user = userOpt.get();
+            if (passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {
+                user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+                userRepository.save(user);
+                return true;
+            }
+        }
+        return false;
     }
 }

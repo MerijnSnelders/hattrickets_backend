@@ -2,7 +2,6 @@ package fontys.sem3.individual.backend.business;
 
 import fontys.sem3.individual.backend.domain.request.AuthRequest;
 import fontys.sem3.individual.backend.domain.request.SignupRequest;
-import org.springframework.http.ResponseCookie;
 
 public interface IAuthService {
     String login(AuthRequest request);

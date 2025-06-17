@@ -25,5 +25,19 @@ public interface IMatchRepository extends JpaRepository<MatchEntity, Long> {
             @Param("matchDate") LocalDate matchDate,
             Pageable pageable
     );
-
+    @Query(value = """
+        SELECT new MatchEntity (
+            m.id,
+            m.apiId,
+            m.homeTeam,
+            m.awayTeam,
+            m.stadium,
+            m.soldTickets,
+            m.date
+        )
+        FROM MatchEntity m
+        ORDER BY m.soldTickets DESC
+        LIMIT 1
+    """)
+    Optional<MatchEntity> getMostPopularMatch();
 }

@@ -10,9 +10,6 @@ import java.util.Optional;
 
 public interface ISeatRepository extends JpaRepository<SeatEntity, Long> {
     List<SeatEntity> findByMatchId(Long matchId);
-//    Optional<SeatEntity> findByMatchIdAndSeatNumber(Long matchId, String seatNumber);
-//
-//    List<SeatEntity> findAllByMatch_Id(Long matchId);
     Page<SeatEntity> findByMatch_IdAndRow(Long matchId, String row, Pageable pageable);
 
     Optional<SeatEntity> findByMatch_IdAndRowAndSeatIndex(Long matchId, String row, int seatIndex);
