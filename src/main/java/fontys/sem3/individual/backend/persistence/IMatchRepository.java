@@ -17,12 +17,12 @@ public interface IMatchRepository extends JpaRepository<MatchEntity, Long> {
     WHERE (:teamName IS NULL OR LOWER(m.homeTeam.name) LIKE LOWER(CONCAT('%', :teamName, '%'))
            OR LOWER(m.awayTeam.name) LIKE LOWER(CONCAT('%', :teamName, '%')))
       AND (:stadiumName IS NULL OR LOWER(m.stadium.name) LIKE LOWER(CONCAT('%', :stadiumName, '%')))
-      AND (:matchDate IS NULL OR m.date = :matchDate)
+      AND (cast(:date as date) IS NULL OR cast(m.date as date) = cast(:date as date))
 """)
     Page<MatchEntity> filterMatches(
             @Param("teamName") String teamName,
             @Param("stadiumName") String stadiumName,
-            @Param("matchDate") LocalDate matchDate,
+            @Param("date") LocalDate matchDate,
             Pageable pageable
     );
     @Query(value = """

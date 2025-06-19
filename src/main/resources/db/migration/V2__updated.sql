@@ -1,59 +1,59 @@
-ALTER TABLE hattrickets.`Match`
+ALTER TABLE `Match`
     ADD api_id BIGINT NULL;
 
-ALTER TABLE hattrickets.Stadium
+ALTER TABLE Stadium
     ADD api_id BIGINT NULL;
 
-ALTER TABLE hattrickets.Team
+ALTER TABLE Team
     ADD api_id BIGINT NULL;
 
-ALTER TABLE hattrickets.`Match`
+ALTER TABLE `Match`
     MODIFY away_team_id BIGINT NULL;
 
-ALTER TABLE hattrickets.`Match`
+ALTER TABLE `Match`
     MODIFY date datetime NULL;
 
-ALTER TABLE hattrickets.User
+ALTER TABLE User
     MODIFY email VARCHAR(255) NULL;
 
-ALTER TABLE hattrickets.`Match`
+ALTER TABLE `Match`
     MODIFY home_team_id BIGINT NULL;
 
-ALTER TABLE hattrickets.Stadium
+ALTER TABLE Stadium
     MODIFY image VARCHAR(255);
 
-ALTER TABLE hattrickets.Team
+ALTER TABLE Team
     MODIFY logo VARCHAR(255);
 
-ALTER TABLE hattrickets.Ticket
+ALTER TABLE Ticket
     MODIFY match_id BIGINT NULL;
 
-ALTER TABLE hattrickets.Stadium
+ALTER TABLE Stadium
     MODIFY name VARCHAR(255) NULL;
 
-ALTER TABLE hattrickets.Team
+ALTER TABLE Team
     MODIFY name VARCHAR(255) NULL;
 
-ALTER TABLE hattrickets.User
+ALTER TABLE User
     MODIFY password VARCHAR(255) NULL;
 
-ALTER TABLE hattrickets.Ticket
+ALTER TABLE Ticket
     MODIFY price DECIMAL;
 
-ALTER TABLE hattrickets.Ticket
+ALTER TABLE Ticket
     MODIFY price DECIMAL NULL;
 
-ALTER TABLE hattrickets.User
+ALTER TABLE User
     DROP COLUMN `role`;
 
-ALTER TABLE hattrickets.User
+ALTER TABLE User
     ADD `role` SMALLINT NULL;
 
-ALTER TABLE hattrickets.User
+ALTER TABLE User
     MODIFY `role` SMALLINT NULL;
 
-ALTER TABLE hattrickets.`Match`
+ALTER TABLE `Match`
     MODIFY stadium_id BIGINT NULL;
 
-ALTER TABLE hattrickets.Ticket
+ALTER TABLE Ticket
     MODIFY user_id BIGINT NULL;

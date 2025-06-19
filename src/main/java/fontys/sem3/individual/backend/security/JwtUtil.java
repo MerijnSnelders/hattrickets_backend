@@ -37,7 +37,6 @@ public class JwtUtil {
                     .parseClaimsJws(token)
                     .getBody();
         } catch (Exception e) {
-            e.printStackTrace(); // Of log het netjes met SLF4J als je dat gebruikt
             return null;
         }
     }

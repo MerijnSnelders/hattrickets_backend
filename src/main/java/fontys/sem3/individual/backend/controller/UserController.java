@@ -6,28 +6,36 @@ import fontys.sem3.individual.backend.domain.User;
 import fontys.sem3.individual.backend.domain.request.*;
 import fontys.sem3.individual.backend.domain.response.AuthResponse;
 import fontys.sem3.individual.backend.domain.response.CreateUserResponse;
+import fontys.sem3.individual.backend.domain.response.UserResponse;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 
 @RestController
-@RequestMapping("api/auth/users")
+@RequestMapping(value = "api/auth/users", produces = MediaType.APPLICATION_JSON_VALUE)
 @AllArgsConstructor
 public class UserController {
 
     private final IUserService userService;
     private final IAuthService authService;
 
-    @GetMapping("/{id}")
-    public ResponseEntity<User> getUser(@PathVariable(value = "id") final Long id) {
-        final Optional<User> userOptional = userService.getUser(id);
-        return userOptional.map(user -> ResponseEntity.ok().body(user)).orElseGet(() -> ResponseEntity.notFound().build());
+    @GetMapping(value ="/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<UserResponse> getUser(@PathVariable(value = "id") final Long id) {
+        Optional<User> user = userService.getUser(id);
+        if (user.isPresent()) {
+            UserResponse userResponse = UserResponse.builder()
+                    .id(user.get().getId())
+                    .email(user.get().getEmail())
+                    .password(user.get().getPassword())
+                    .role(user.get().getRole())
+                    .build();
+            return ResponseEntity.ok(userResponse);
+        }
+        else
+            return ResponseEntity.notFound().build();
     }
     @PostMapping()
     public ResponseEntity<CreateUserResponse> createUser(@RequestBody @Valid CreateUserRequest userRequest) {

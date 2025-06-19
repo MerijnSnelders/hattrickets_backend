@@ -10,7 +10,7 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOrigins("http://localhost:5173")  // Voeg je frontend-domein toe
+                .allowedOrigins("http://localhost:5173", "http://localhost","http://localhost:3000","null")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
                 .allowedHeaders("*")
                 .allowCredentials(true);  // Dit zorgt ervoor dat cookies worden meegestuurd
