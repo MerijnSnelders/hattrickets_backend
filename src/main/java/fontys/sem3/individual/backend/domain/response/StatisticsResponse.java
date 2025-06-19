@@ -1,6 +1,5 @@
 package fontys.sem3.individual.backend.domain.response;
 
-import fontys.sem3.individual.backend.domain.Match;
 import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

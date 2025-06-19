@@ -12,6 +12,7 @@ import java.util.Date;
 import java.util.UUID;
 
 
+
 @Component
 public class JwtUtil {
     private static final Key SECRET_KEY = Keys.hmacShaKeyFor("RonaldoIsTheGoatSIUUUUUU12345678".getBytes(StandardCharsets.UTF_8));
@@ -37,7 +38,8 @@ public class JwtUtil {
                     .parseClaimsJws(token)
                     .getBody();
         } catch (Exception e) {
-            return null;
+            return Jwts.parserBuilder().build().parseClaimsJws("fake")
+                    .getBody();
         }
     }
 

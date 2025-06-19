@@ -20,7 +20,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class SeatServiceImplTest {
+class SeatServiceImplTest {
     @Mock
     private ISeatRepository seatRepository;
 
@@ -69,7 +69,6 @@ public class SeatServiceImplTest {
 
         seatService.selectSeatTemporarily(matchId, row, seatIndex, userId);
 
-        String key = matchId + "-" + row + "-" + seatIndex;
         assertTrue(seatService.isSeatSelected(matchId, row, seatIndex));
         assertEquals(userId, seatService.getSelectingUserId(matchId, row, seatIndex));
     }
@@ -81,7 +80,6 @@ public class SeatServiceImplTest {
         Long existingUserId = 20L;
         Long newUserId = 30L;
 
-        String key = matchId + "-" + row + "-" + seatIndex;
         seatService.selectSeatTemporarily(matchId, row, seatIndex, existingUserId);
 
         // Attempt to select by different user

@@ -102,7 +102,10 @@ public class MatchServiceImpl implements IMatchService {
                     // stadium
                     checkStadium(match);
                     matchRepository.save(match);
-                    seatService.generateSeatsForMatch(matchRepository.getMatchByApiId(fixture.get(FIXTURE).get("id").asLong()).get());
+                    Optional<MatchEntity> matchEntityOptional = matchRepository.getMatchByApiId(fixture.get(FIXTURE).get("id").asLong());
+                    if(matchEntityOptional.isPresent()) {
+                        seatService.generateSeatsForMatch(matchEntityOptional.get());
+                    }
                     matchResponseList.add(buildMatchResponse(match));
                 }
                 else{

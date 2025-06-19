@@ -183,7 +183,7 @@ class MatchServiceImplTest {
 
         when(matchRepository.getMatchByApiId(555L))
                 .thenReturn(Optional.empty())
-                .thenReturn(Optional.of(mockMatch));;
+                .thenReturn(Optional.of(mockMatch));
 
         // Act
         List<MatchResponse> matches = matchService.getUpcomingMatches(1, 2025, 1);

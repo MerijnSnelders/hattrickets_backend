@@ -99,6 +99,7 @@ src/main/java/fontys/sem3/individual/backend/domain/response/SearchTeamResponse.
 src/main/java/fontys/sem3/individual/backend/domain/response/StadiumResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/response/StatisticsResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/response/TeamResponse.java
+src/main/java/fontys/sem3/individual/backend/domain/response/UserResponse.java
 src/main/java/fontys/sem3/individual/backend/domain/Role.java
 src/main/java/fontys/sem3/individual/backend/domain/Seat.java
 src/main/java/fontys/sem3/individual/backend/domain/SeatSelectionMessage.java
@@ -129,6 +130,7 @@ src/main/resources/db/migration/V2__updated.sql
 src/main/resources/db/migration/V3__.sql
 src/main/resources/db/migration/V4__added_Seats.sql
 src/main/resources/db/migration/V5__add_seat_row_and_index.sql
+src/main/resources/db/migration/V6__.sql
 src/test/java/fontys/sem3/individual/backend/BackendApplicationTests.java
 src/test/java/fontys/sem3/individual/backend/business/impl/AuthServiceImplTest.java
 src/test/java/fontys/sem3/individual/backend/business/impl/GoogleTokenVerifierImplTest.java
@@ -146,388 +148,6 @@ src/test/resources/application-test.properties
 
 <files>
 This section contains the contents of the repository's files.
-
-<file path="src/test/java/fontys/sem3/individual/backend/controller/UserControllerTest.java">
-package fontys.sem3.individual.backend.controller;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-import fontys.sem3.individual.backend.business.IAuthService;
-import fontys.sem3.individual.backend.business.IUserService;
-import fontys.sem3.individual.backend.domain.Role;
-import fontys.sem3.individual.backend.domain.User;
-import fontys.sem3.individual.backend.domain.request.*;
-import fontys.sem3.individual.backend.domain.response.CreateUserResponse;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.http.MediaType;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.test.web.servlet.MockMvc;
-
-import java.util.Optional;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
-@ExtendWith(SpringExtension.class)
-@WebMvcTest(UserController.class)
-class UserControllerTest {
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private ObjectMapper objectMapper;
-
-    @Mock
-    private IUserService userService;
-
-    @Mock
-    private IAuthService authService;
-
-    @Test
-    void getUser_shouldReturn200WhenUserExists() throws Exception {
-        // Arrange
-        Long userId = 1L;
-        User mockUser = User.builder().id(userId).email("test@test.com").build();
-        Mockito.when(userService.getUser(userId)).thenReturn(Optional.of(mockUser));
-
-        // Act & Assert
-        mockMvc.perform(get("/api/auth/users/{id}", userId))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(userId))
-                .andExpect(jsonPath("$.email").value("test@test.com"));
-    }
-
-    @Test
-    void getUser_shouldReturn404WhenUserDoesNotExist() throws Exception {
-        // Arrange
-        Long userId = 99L;
-        Mockito.when(userService.getUser(userId)).thenReturn(Optional.empty());
-
-        // Act & Assert
-        mockMvc.perform(get("/api/auth/users/{id}", userId))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    void createUser_shouldReturn201WithResponse() throws Exception {
-        // Arrange
-        CreateUserRequest request = new CreateUserRequest("test@example.com", "password", Role.USER);
-        CreateUserResponse response = new CreateUserResponse(1L);
-        Mockito.when(userService.createUser(request)).thenReturn(response);
-
-        // Act & Assert
-        mockMvc.perform(post("/api/auth/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1L));
-    }
-
-    @Test
-    void login_shouldReturn200WithJwtWhenSuccessful() throws Exception {
-        // Arrange
-        AuthRequest request = new AuthRequest("test@example.com", "password");
-        String jwt = "mock.jwt.token";
-        Mockito.when(authService.login(request)).thenReturn(jwt);
-
-        // Act & Assert
-        mockMvc.perform(post("/api/auth/users/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.jwt").value(jwt));
-    }
-
-    @Test
-    void login_shouldReturn401WhenCredentialsInvalid() throws Exception {
-        // Arrange
-        AuthRequest request = new AuthRequest("wrong@example.com", "wrong");
-        Mockito.when(authService.login(request)).thenReturn(null);
-
-        // Act & Assert
-        mockMvc.perform(post("/api/auth/users/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isUnauthorized());
-    }
-
-    // Add similar tests for other endpoints (signup, googleLogin, isLoggedIn, changePassword, etc.)
-}
-</file>
-
-<file path="src/test/java/fontys/sem3/individual/backend/persistence/IUserRepositoryTest.java">
-package fontys.sem3.individual.backend.persistence;
-
-import fontys.sem3.individual.backend.persistence.entity.RoleEntity;
-import fontys.sem3.individual.backend.persistence.entity.UserEntity;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
-import org.springframework.test.context.ActiveProfiles;
-
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-
-@DataJpaTest
-@ActiveProfiles("test")
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@EntityScan(basePackages = "fontys.sem3.individual.backend.persistence.entity")
-class IUserRepositoryTest {
-
-    @Autowired
-    private IUserRepository userRepository;
-
-    @Autowired
-    private TestEntityManager entityManager;
-
-    @Test
-    void contextLoads() {
-        assertNotNull(userRepository);
-        assertNotNull(entityManager);
-    }
-    @Test
-    void saveUser_shouldPersistUserCorrectly() {
-        // Arrange
-        UserEntity user = UserEntity.builder()
-                .email("test@example.com")
-                .password("password123")
-                .role(RoleEntity.USER)
-                .build();
-
-        // Act
-        UserEntity savedUser = userRepository.save(user);
-
-        // Assert
-        assertNotNull(savedUser.getId());
-        assertEquals("test@example.com", savedUser.getEmail());
-        assertEquals(RoleEntity.USER, savedUser.getRole());
-    }
-
-    @Test
-    void findByEmail_shouldReturnUser_whenUserExists() {
-        // Arrange
-        UserEntity user = UserEntity.builder()
-                .email("find@example.com")
-                .password("password123")
-                .role(RoleEntity.USER)
-                .build();
-        userRepository.save(user);
-
-        // Act
-        Optional<UserEntity> foundUser = userRepository.getUserByEmail("find@example.com");
-
-        // Assert
-        assertTrue(foundUser.isPresent());
-        assertEquals("find@example.com", foundUser.get().getEmail());
-    }
-
-    @Test
-    void findByEmail_shouldReturnEmpty_whenUserDoesNotExist() {
-        // Act
-        Optional<UserEntity> foundUser = userRepository.getUserByEmail("nonexistent@example.com");
-
-        // Assert
-        assertFalse(foundUser.isPresent());
-    }
-
-    @Test
-    void findById_shouldReturnUser_whenUserExists() {
-        // Arrange
-        UserEntity user = UserEntity.builder()
-                .email("idtest@example.com")
-                .password("password123")
-                .role(RoleEntity.ADMIN)
-                .build();
-        UserEntity savedUser = userRepository.save(user);
-
-        // Act
-        Optional<UserEntity> foundUser = userRepository.findById(savedUser.getId());
-
-        // Assert
-        assertTrue(foundUser.isPresent());
-        assertEquals(savedUser.getId(), foundUser.get().getId());
-        assertEquals(RoleEntity.ADMIN, foundUser.get().getRole());
-    }
-}
-</file>
-
-<file path="src/test/java/fontys/sem3/individual/backend/persistence/MatchRepositoryTest.java">
-package fontys.sem3.individual.backend.persistence;
-
-import fontys.sem3.individual.backend.persistence.entity.*;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.test.context.ActiveProfiles;
-
-import java.time.LocalDateTime;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-
-@DataJpaTest
-@ActiveProfiles("test")
-class MatchRepositoryTest {
-
-    @Autowired
-    private TestEntityManager entityManager;
-
-    @Autowired
-    private IMatchRepository matchRepository;
-
-    private TeamEntity homeTeam;
-    private TeamEntity awayTeam;
-    private StadiumEntity stadium;
-    private MatchEntity savedMatch;
-
-    @BeforeEach
-    void setUp() {
-        // Create and persist required entities
-        homeTeam = entityManager.persist(TeamEntity.builder()
-                .name("Home FC")
-                .logo("home_logo.png")
-                .build());
-
-        awayTeam = entityManager.persist(TeamEntity.builder()
-                .name("Away United")
-                .logo("away_logo.png")
-                .build());
-
-        stadium = entityManager.persist(StadiumEntity.builder()
-                .name("Grand Stadium")
-                .capacity(50000L)
-                .image("stadium.jpg")
-                .build());
-
-        savedMatch = entityManager.persist(MatchEntity.builder()
-                .homeTeam(homeTeam)
-                .awayTeam(awayTeam)
-                .stadium(stadium)
-                .soldTickets(25000L)
-                .date(LocalDateTime.now().plusDays(1))
-                .build());
-    }
-
-    @Test
-    void findById_shouldReturnMatch_whenMatchExists() {
-        Optional<MatchEntity> foundMatch = matchRepository.findById(savedMatch.getId());
-
-        assertTrue(foundMatch.isPresent());
-        assertEquals(savedMatch.getId(), foundMatch.get().getId());
-        assertEquals("Home FC", foundMatch.get().getHomeTeam().getName());
-    }
-
-    @Test
-    void filterMatches_shouldReturnMatches_whenFilteringByTeamName() {
-        Page<MatchEntity> matches = matchRepository.filterMatches(
-                "home",
-                null,
-                null,
-                PageRequest.of(0, 10)
-        );
-
-        assertEquals(1, matches.getTotalElements());
-        assertEquals("Home FC", matches.getContent().get(0).getHomeTeam().getName());
-    }
-
-    @Test
-    void filterMatches_shouldReturnMatches_whenFilteringByStadiumName() {
-        Page<MatchEntity> matches = matchRepository.filterMatches(
-                null,
-                "grand",
-                null,
-                PageRequest.of(0, 10)
-        );
-
-        assertEquals(1, matches.getTotalElements());
-        assertEquals("Grand Stadium", matches.getContent().get(0).getStadium().getName());
-    }
-    @Test
-    void filterMatches_shouldReturnMatches_whenFilteringByDate() {
-        LocalDateTime now = LocalDateTime.now();
-        savedMatch.setDate(now);
-
-        Page<MatchEntity> matches = matchRepository.filterMatches(
-                null,  // homeTeamId
-                null,  // awayTeamId
-                now.toLocalDate(),  // date
-                PageRequest.of(0, 10)
-        );
-
-        assertEquals(1, matches.getTotalElements());
-        assertTrue(matches.getContent().get(0).getDate().toLocalDate().isEqual(now.toLocalDate()));
-    }
-
-
-    @Test
-    void getMostPopularMatch_shouldReturnMatchWithHighestTicketSales() {
-        // Create another match with fewer tickets
-        entityManager.persist(MatchEntity.builder()
-                .homeTeam(homeTeam)
-                .awayTeam(awayTeam)
-                .stadium(stadium)
-                .soldTickets(10000L)
-                .date(LocalDateTime.now().plusDays(2))
-                .build());
-
-        Optional<MatchEntity> mostPopular = matchRepository.getMostPopularMatch();
-
-        assertTrue(mostPopular.isPresent());
-        assertEquals(25000L, mostPopular.get().getSoldTickets());
-    }
-
-    @Test
-    void getMatchByApiId_shouldReturnMatch_whenApiIdExists() {
-        MatchEntity apiMatch = entityManager.persist(MatchEntity.builder()
-                .apiId(12345L)
-                .homeTeam(homeTeam)
-                .awayTeam(awayTeam)
-                .stadium(stadium)
-                .soldTickets(15000L)
-                .date(LocalDateTime.now().plusDays(3))
-                .build());
-
-        Optional<MatchEntity> foundMatch = matchRepository.getMatchByApiId(12345L);
-
-        assertTrue(foundMatch.isPresent());
-        assertEquals(apiMatch.getId(), foundMatch.get().getId());
-    }
-}
-</file>
-
-<file path="src/test/resources/application-test.properties">
-# H2 Database Configuration
-spring.datasource.url=jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=MySQL
-spring.datasource.driver-class-name=org.h2.Driver
-spring.datasource.username=sa
-spring.datasource.password=
-
-# JPA/Hibernate Configuration
-spring.jpa.hibernate.ddl-auto=create-drop
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.format_sql=true
-spring.jpa.properties.hibernate.globally_quoted_identifiers=true
-spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect
-
-# Disable Flyway for tests
-spring.flyway.enabled=false
-
-# Logging
-logging.level.org.hibernate.SQL=DEBUG
-logging.level.org.hibernate.type.descriptor.sql.BasicBinder=TRACE
-</file>
 
 <file path=".gitattributes">
 /gradlew text eol=lf
@@ -1329,23 +949,6 @@ public class BuyTicketResponse {
 }
 </file>
 
-<file path="src/main/java/fontys/sem3/individual/backend/domain/response/CreateUserResponse.java">
-package fontys.sem3.individual.backend.domain.response;
-
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-@Data
-@Builder
-@AllArgsConstructor
-@NoArgsConstructor
-public class CreateUserResponse {
-    private Long id;
-}
-</file>
-
 <file path="src/main/java/fontys/sem3/individual/backend/domain/response/GetSeatsResponse.java">
 package fontys.sem3.individual.backend.domain.response;
 
@@ -1463,6 +1066,29 @@ public class TeamResponse {
 }
 </file>
 
+<file path="src/main/java/fontys/sem3/individual/backend/domain/response/UserResponse.java">
+package fontys.sem3.individual.backend.domain.response;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import fontys.sem3.individual.backend.domain.Role;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class UserResponse {
+    private Long id;
+    private String email;
+    private String password;
+    private Role role;
+}
+</file>
+
 <file path="src/main/java/fontys/sem3/individual/backend/domain/Role.java">
 package fontys.sem3.individual.backend.domain;
 
@@ -1536,68 +1162,6 @@ CREATE TABLE `Ticket` (
 );
 </file>
 
-<file path="src/main/resources/db/migration/V2__updated.sql">
-ALTER TABLE `Match`
-    ADD api_id BIGINT NULL;
-
-ALTER TABLE Stadium
-    ADD api_id BIGINT NULL;
-
-ALTER TABLE Team
-    ADD api_id BIGINT NULL;
-
-ALTER TABLE `Match`
-    MODIFY away_team_id BIGINT NULL;
-
-ALTER TABLE `Match`
-    MODIFY date datetime NULL;
-
-ALTER TABLE User
-    MODIFY email VARCHAR(255) NULL;
-
-ALTER TABLE `Match`
-    MODIFY home_team_id BIGINT NULL;
-
-ALTER TABLE Stadium
-    MODIFY image VARCHAR(255);
-
-ALTER TABLE Team
-    MODIFY logo VARCHAR(255);
-
-ALTER TABLE Ticket
-    MODIFY match_id BIGINT NULL;
-
-ALTER TABLE Stadium
-    MODIFY name VARCHAR(255) NULL;
-
-ALTER TABLE Team
-    MODIFY name VARCHAR(255) NULL;
-
-ALTER TABLE User
-    MODIFY password VARCHAR(255) NULL;
-
-ALTER TABLE Ticket
-    MODIFY price DECIMAL;
-
-ALTER TABLE Ticket
-    MODIFY price DECIMAL NULL;
-
-ALTER TABLE User
-    DROP COLUMN `role`;
-
-ALTER TABLE User
-    ADD `role` SMALLINT NULL;
-
-ALTER TABLE User
-    MODIFY `role` SMALLINT NULL;
-
-ALTER TABLE `Match`
-    MODIFY stadium_id BIGINT NULL;
-
-ALTER TABLE Ticket
-    MODIFY user_id BIGINT NULL;
-</file>
-
 <file path="src/main/resources/db/migration/V3__.sql">
 ALTER TABLE hattrickets.User
     DROP COLUMN `role`;
@@ -1640,6 +1204,20 @@ CREATE TABLE IF NOT EXISTS Seat (
     CONSTRAINT fk_seat_ticket FOREIGN KEY (ticket_id) REFERENCES `Ticket` (id),
     CONSTRAINT uc_seat_unique UNIQUE (match_id, seat_row, seat_index)
 );
+</file>
+
+<file path="src/main/resources/db/migration/V6__.sql">
+ALTER TABLE hattrickets.Seat
+    ADD seat_index INT NULL;
+
+ALTER TABLE hattrickets.Seat
+    ADD seat_row VARCHAR(255) NULL;
+
+ALTER TABLE hattrickets.Seat
+    DROP COLUMN seat_number;
+
+ALTER TABLE hattrickets.Seat
+    MODIFY is_reserved BIT(1) NULL;
 </file>
 
 <file path="src/test/java/fontys/sem3/individual/backend/business/impl/GoogleTokenVerifierImplTest.java">
@@ -1970,6 +1548,405 @@ class TeamServiceImplTest {
 }
 </file>
 
+<file path="src/test/java/fontys/sem3/individual/backend/controller/UserControllerTest.java">
+package fontys.sem3.individual.backend.controller;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import fontys.sem3.individual.backend.business.IAuthService;
+import fontys.sem3.individual.backend.business.IUserService;
+import fontys.sem3.individual.backend.domain.Role;
+import fontys.sem3.individual.backend.domain.User;
+import fontys.sem3.individual.backend.domain.request.*;
+import fontys.sem3.individual.backend.domain.response.CreateUserResponse;
+import fontys.sem3.individual.backend.security.JwtRequestFilter;
+import fontys.sem3.individual.backend.security.JwtUtil;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+import java.util.Optional;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(UserController.class)
+@AutoConfigureMockMvc(addFilters = false)
+class UserControllerTest {
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
+    private IUserService userService;
+
+    @MockBean
+    private IAuthService authService;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockBean
+    private JwtUtil jwtUtil;
+
+    @MockBean
+    private JwtRequestFilter jwtRequestFilter;
+
+
+    @Test
+    @WithMockUser
+    void getUser_shouldReturn200WhenUserExists() throws Exception {
+        User mockResponse = User.builder()
+                .id(1L)
+                .email("test@test.com")
+                .password("pass")
+                .role(Role.USER)
+                .build();
+
+        when(userService.getUser(anyLong())).thenReturn(Optional.of(mockResponse));
+
+        mockMvc.perform(get("/api/auth/users/1")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1L))
+                .andExpect(jsonPath("$.email").value("test@test.com"));
+        verify(userService).getUser(1L);
+    }
+
+    @Test
+    @WithMockUser
+    void getUser_shouldReturn404WhenUserDoesNotExist() throws Exception {
+        // Arrange
+        Long userId = 99L;
+        when(userService.getUser(userId)).thenReturn(Optional.empty());
+
+        String fakeJwt = "token";
+        // Act & Assert
+        mockMvc.perform(get("/api/auth/users/{id}", userId).header("Authorization", fakeJwt))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser
+    void createUser_shouldReturn201WithResponse() throws Exception {
+        // Arrange
+        CreateUserRequest request = new CreateUserRequest("test@example.com", "password", Role.USER);
+        CreateUserResponse response = new CreateUserResponse(1L);
+        when(userService.createUser(request)).thenReturn(response);
+        String fakeJwt = "token";
+        // Act & Assert
+        mockMvc.perform(post("/api/auth/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)).header("Authorization", fakeJwt))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(1L));
+    }
+
+    @Test
+    @WithMockUser
+    void login_shouldReturn200WithJwtWhenSuccessful() throws Exception {
+        // Arrange
+        AuthRequest request = new AuthRequest("test@example.com", "password");
+        String jwt = "token";
+        when(authService.login(request)).thenReturn(jwt);
+
+        // Act & Assert
+        mockMvc.perform(post("/api/auth/users/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").value(jwt));
+    }
+
+    @Test
+    @WithMockUser
+    void login_shouldReturn401WhenCredentialsInvalid() throws Exception {
+        // Arrange
+        AuthRequest request = new AuthRequest("wrong@example.com", "wrong");
+        when(authService.login(request)).thenReturn(null);
+
+        // Act & Assert
+        mockMvc.perform(post("/api/auth/users/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnauthorized());
+    }
+}
+</file>
+
+<file path="src/test/java/fontys/sem3/individual/backend/persistence/IUserRepositoryTest.java">
+package fontys.sem3.individual.backend.persistence;
+
+import fontys.sem3.individual.backend.persistence.entity.RoleEntity;
+import fontys.sem3.individual.backend.persistence.entity.UserEntity;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.test.context.ActiveProfiles;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@DataJpaTest
+@ActiveProfiles("test")
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@EntityScan(basePackages = "fontys.sem3.individual.backend.persistence.entity")
+class IUserRepositoryTest {
+
+    @Autowired
+    private IUserRepository userRepository;
+
+    @Autowired
+    private TestEntityManager entityManager;
+
+    @Test
+    void contextLoads() {
+        assertNotNull(userRepository);
+        assertNotNull(entityManager);
+    }
+    @Test
+    void saveUser_shouldPersistUserCorrectly() {
+        // Arrange
+        UserEntity user = UserEntity.builder()
+                .email("test@example.com")
+                .password("password123")
+                .role(RoleEntity.USER)
+                .build();
+
+        // Act
+        UserEntity savedUser = userRepository.save(user);
+
+        // Assert
+        assertNotNull(savedUser.getId());
+        assertEquals("test@example.com", savedUser.getEmail());
+        assertEquals(RoleEntity.USER, savedUser.getRole());
+    }
+
+    @Test
+    void findByEmail_shouldReturnUser_whenUserExists() {
+        // Arrange
+        UserEntity user = UserEntity.builder()
+                .email("find@example.com")
+                .password("password123")
+                .role(RoleEntity.USER)
+                .build();
+        userRepository.save(user);
+
+        // Act
+        Optional<UserEntity> foundUser = userRepository.getUserByEmail("find@example.com");
+
+        // Assert
+        assertTrue(foundUser.isPresent());
+        assertEquals("find@example.com", foundUser.get().getEmail());
+    }
+
+    @Test
+    void findByEmail_shouldReturnEmpty_whenUserDoesNotExist() {
+        // Act
+        Optional<UserEntity> foundUser = userRepository.getUserByEmail("nonexistent@example.com");
+
+        // Assert
+        assertFalse(foundUser.isPresent());
+    }
+
+    @Test
+    void findById_shouldReturnUser_whenUserExists() {
+        // Arrange
+        UserEntity user = UserEntity.builder()
+                .email("idtest@example.com")
+                .password("password123")
+                .role(RoleEntity.ADMIN)
+                .build();
+        UserEntity savedUser = userRepository.save(user);
+
+        // Act
+        Optional<UserEntity> foundUser = userRepository.findById(savedUser.getId());
+
+        // Assert
+        assertTrue(foundUser.isPresent());
+        assertEquals(savedUser.getId(), foundUser.get().getId());
+        assertEquals(RoleEntity.ADMIN, foundUser.get().getRole());
+    }
+}
+</file>
+
+<file path="src/test/java/fontys/sem3/individual/backend/persistence/MatchRepositoryTest.java">
+package fontys.sem3.individual.backend.persistence;
+
+import fontys.sem3.individual.backend.persistence.entity.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.test.context.ActiveProfiles;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@DataJpaTest
+@ActiveProfiles("test")
+class MatchRepositoryTest {
+
+    @Autowired
+    private TestEntityManager entityManager;
+
+    @Autowired
+    private IMatchRepository matchRepository;
+
+    private TeamEntity homeTeam;
+    private TeamEntity awayTeam;
+    private StadiumEntity stadium;
+    private MatchEntity savedMatch;
+
+    @BeforeEach
+    void setUp() {
+        // Create and persist required entities
+        homeTeam = entityManager.persist(TeamEntity.builder()
+                .name("Home FC")
+                .logo("home_logo.png")
+                .build());
+
+        awayTeam = entityManager.persist(TeamEntity.builder()
+                .name("Away United")
+                .logo("away_logo.png")
+                .build());
+
+        stadium = entityManager.persist(StadiumEntity.builder()
+                .name("Grand Stadium")
+                .capacity(50000L)
+                .image("stadium.jpg")
+                .build());
+
+        savedMatch = entityManager.persist(MatchEntity.builder()
+                .homeTeam(homeTeam)
+                .awayTeam(awayTeam)
+                .stadium(stadium)
+                .soldTickets(25000L)
+                .date(LocalDateTime.now().plusDays(1))
+                .build());
+    }
+
+    @Test
+    void findById_shouldReturnMatch_whenMatchExists() {
+        Optional<MatchEntity> foundMatch = matchRepository.findById(savedMatch.getId());
+
+        assertTrue(foundMatch.isPresent());
+        assertEquals(savedMatch.getId(), foundMatch.get().getId());
+        assertEquals("Home FC", foundMatch.get().getHomeTeam().getName());
+    }
+
+    @Test
+    void filterMatches_shouldReturnMatches_whenFilteringByTeamName() {
+        Page<MatchEntity> matches = matchRepository.filterMatches(
+                "home",
+                null,
+                null,
+                PageRequest.of(0, 10)
+        );
+
+        assertEquals(1, matches.getTotalElements());
+        assertEquals("Home FC", matches.getContent().get(0).getHomeTeam().getName());
+    }
+
+    @Test
+    void filterMatches_shouldReturnMatches_whenFilteringByStadiumName() {
+        Page<MatchEntity> matches = matchRepository.filterMatches(
+                null,
+                "grand",
+                null,
+                PageRequest.of(0, 10)
+        );
+
+        assertEquals(1, matches.getTotalElements());
+        assertEquals("Grand Stadium", matches.getContent().get(0).getStadium().getName());
+    }
+    @Test
+    void filterMatches_shouldReturnMatches_whenFilteringByDate() {
+        LocalDateTime now = LocalDateTime.now();
+        savedMatch.setDate(now);
+
+        Page<MatchEntity> matches = matchRepository.filterMatches(
+                null,  // homeTeamId
+                null,  // awayTeamId
+                now.toLocalDate(),  // date
+                PageRequest.of(0, 10)
+        );
+
+        assertEquals(1, matches.getTotalElements());
+        assertTrue(matches.getContent().get(0).getDate().toLocalDate().isEqual(now.toLocalDate()));
+    }
+
+
+    @Test
+    void getMostPopularMatch_shouldReturnMatchWithHighestTicketSales() {
+        // Create another match with fewer tickets
+        entityManager.persist(MatchEntity.builder()
+                .homeTeam(homeTeam)
+                .awayTeam(awayTeam)
+                .stadium(stadium)
+                .soldTickets(10000L)
+                .date(LocalDateTime.now().plusDays(2))
+                .build());
+
+        Optional<MatchEntity> mostPopular = matchRepository.getMostPopularMatch();
+
+        assertTrue(mostPopular.isPresent());
+        assertEquals(25000L, mostPopular.get().getSoldTickets());
+    }
+
+    @Test
+    void getMatchByApiId_shouldReturnMatch_whenApiIdExists() {
+        MatchEntity apiMatch = entityManager.persist(MatchEntity.builder()
+                .apiId(12345L)
+                .homeTeam(homeTeam)
+                .awayTeam(awayTeam)
+                .stadium(stadium)
+                .soldTickets(15000L)
+                .date(LocalDateTime.now().plusDays(3))
+                .build());
+
+        Optional<MatchEntity> foundMatch = matchRepository.getMatchByApiId(12345L);
+
+        assertTrue(foundMatch.isPresent());
+        assertEquals(apiMatch.getId(), foundMatch.get().getId());
+    }
+}
+</file>
+
+<file path="src/test/resources/application-test.properties">
+# H2 Database Configuration
+spring.datasource.url=jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=MySQL
+spring.datasource.driver-class-name=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=
+
+# JPA/Hibernate Configuration
+spring.jpa.hibernate.ddl-auto=create-drop
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.properties.hibernate.globally_quoted_identifiers=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect
+
+# Disable Flyway for tests
+spring.flyway.enabled=false
+
+# Logging
+logging.level.org.hibernate.SQL=DEBUG
+logging.level.org.hibernate.type.descriptor.sql.BasicBinder=TRACE
+</file>
+
 <file path="src/main/java/fontys/sem3/individual/backend/business/IMatchService.java">
 package fontys.sem3.individual.backend.business;
 
@@ -2122,6 +2099,23 @@ public class UpdateUserRequest {
 }
 </file>
 
+<file path="src/main/java/fontys/sem3/individual/backend/domain/response/CreateUserResponse.java">
+package fontys.sem3.individual.backend.domain.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class CreateUserResponse {
+    private Long id;
+}
+</file>
+
 <file path="src/main/java/fontys/sem3/individual/backend/domain/response/MatchResponse.java">
 package fontys.sem3.individual.backend.domain.response;
 
@@ -2270,19 +2264,66 @@ public class SeatEntity {
 }
 </file>
 
-<file path="src/main/resources/application-test.properties">
-spring.datasource.url=jdbc:h2:mem:testdb
-spring.datasource.username=root
-spring.datasource.password=Merijn2005!
-spring.datasource.driver-class-name=org.h2.Driver
-spring.flyway.enabled=false
-spring.flyway.locations=classpath:db/migration
-spring.flyway.baseline-on-migrate=true
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.format_sql=true
-logging.level.org.hibernate.SQL=DEBUG
-logging.level.org.hibernate.type.descriptor.sql.BasicBinder=TRACE
-spring.jpa.hibernate.ddl-auto=create
+<file path="src/main/resources/db/migration/V2__updated.sql">
+ALTER TABLE `Match`
+    ADD api_id BIGINT NULL;
+
+ALTER TABLE Stadium
+    ADD api_id BIGINT NULL;
+
+ALTER TABLE Team
+    ADD api_id BIGINT NULL;
+
+ALTER TABLE `Match`
+    MODIFY away_team_id BIGINT NULL;
+
+ALTER TABLE `Match`
+    MODIFY date datetime NULL;
+
+ALTER TABLE User
+    MODIFY email VARCHAR(255) NULL;
+
+ALTER TABLE `Match`
+    MODIFY home_team_id BIGINT NULL;
+
+ALTER TABLE Stadium
+    MODIFY image VARCHAR(255);
+
+ALTER TABLE Team
+    MODIFY logo VARCHAR(255);
+
+ALTER TABLE Ticket
+    MODIFY match_id BIGINT NULL;
+
+ALTER TABLE Stadium
+    MODIFY name VARCHAR(255) NULL;
+
+ALTER TABLE Team
+    MODIFY name VARCHAR(255) NULL;
+
+ALTER TABLE User
+    MODIFY password VARCHAR(255) NULL;
+
+ALTER TABLE Ticket
+    MODIFY price DECIMAL;
+
+ALTER TABLE Ticket
+    MODIFY price DECIMAL NULL;
+
+ALTER TABLE User
+    DROP COLUMN `role`;
+
+ALTER TABLE User
+    ADD `role` SMALLINT NULL;
+
+ALTER TABLE User
+    MODIFY `role` SMALLINT NULL;
+
+ALTER TABLE `Match`
+    MODIFY stadium_id BIGINT NULL;
+
+ALTER TABLE Ticket
+    MODIFY user_id BIGINT NULL;
 </file>
 
 <file path="src/test/java/fontys/sem3/individual/backend/business/impl/AuthServiceImplTest.java">
@@ -3110,6 +3151,21 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         return null;
     }
 }
+</file>
+
+<file path="src/main/resources/application-test.properties">
+spring.datasource.url=jdbc:h2:mem:testdb
+spring.datasource.username=root
+spring.datasource.password=Merijn2005!
+spring.datasource.driver-class-name=org.h2.Driver
+spring.flyway.enabled=false
+spring.flyway.locations=classpath:db/migration
+spring.flyway.baseline-on-migrate=true
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+logging.level.org.hibernate.SQL=DEBUG
+logging.level.org.hibernate.type.descriptor.sql.BasicBinder=TRACE
+spring.jpa.hibernate.ddl-auto=create
 </file>
 
 <file path="src/test/java/fontys/sem3/individual/backend/BackendApplicationTests.java">
@@ -4085,27 +4141,6 @@ public interface IUserService {
 }
 </file>
 
-<file path="src/main/java/fontys/sem3/individual/backend/config/CorsConfig.java">
-package fontys.sem3.individual.backend.config;
-
-
-import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-
-@Configuration
-public class CorsConfig implements WebMvcConfigurer {
-    @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/**")
-                .allowedOrigins("http://localhost:5173")  // Voeg je frontend-domein toe
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
-                .allowedHeaders("*")
-                .allowCredentials(true);  // Dit zorgt ervoor dat cookies worden meegestuurd
-    }
-}
-</file>
-
 <file path="src/main/java/fontys/sem3/individual/backend/controller/TeamController.java">
 package fontys.sem3.individual.backend.controller;
 
@@ -4185,40 +4220,6 @@ public class TeamEntity {
     private Long apiId;
     private String name;
     private String logo;
-}
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/TicketEntity.java">
-package fontys.sem3.individual.backend.persistence.entity;
-
-import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-@Entity
-@Table(name = "Ticket")
-public class TicketEntity {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @ManyToOne
-    @JoinColumn(name = "user_id")
-    private UserEntity user;
-    @ManyToOne
-    @JoinColumn(name = "match_id")
-    private MatchEntity match;
-    private BigDecimal price;
-    @Column(nullable = false, name = "purchase_date")
-    private LocalDateTime purchaseDate;
 }
 </file>
 
@@ -4449,62 +4450,23 @@ public class GoogleTokenVerifierImpl implements IGoogleTokenVerifier {
 }
 </file>
 
-<file path="src/main/java/fontys/sem3/individual/backend/config/SecurityConfig.java">
+<file path="src/main/java/fontys/sem3/individual/backend/config/CorsConfig.java">
 package fontys.sem3.individual.backend.config;
 
-import fontys.sem3.individual.backend.security.JwtRequestFilter;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.List;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
-@EnableWebSecurity
-public class SecurityConfig {
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, JwtRequestFilter jwtRequestFilter) throws Exception {
-        return http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/ws/**").permitAll()
-                        .requestMatchers("/api/auth/**").permitAll() // login is public
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/api/user/**").hasRole("USER")
-                        .anyRequest().authenticated()
-                )
-                .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .build();
-    }
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:5173")); // ✅ géén "*"
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-        configuration.setExposedHeaders(List.of("Authorization")); // Expose Authorization h
-        configuration.setAllowCredentials(true); // ✅ cookies toestaan
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
-        return source;
+public class CorsConfig implements WebMvcConfigurer {
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/**")
+                .allowedOrigins("http://localhost:5173", "http://localhost","http://localhost:3000","null")
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
+                .allowedHeaders("*")
+                .allowCredentials(true);  // Dit zorgt ervoor dat cookies worden meegestuurd
     }
 }
 </file>
@@ -4596,49 +4558,39 @@ public class MatchEntity {
 }
 </file>
 
-<file path="src/main/java/fontys/sem3/individual/backend/persistence/IMatchRepository.java">
-package fontys.sem3.individual.backend.persistence;
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/entity/TicketEntity.java">
+package fontys.sem3.individual.backend.persistence.entity;
 
-import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
-import java.util.Optional;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
-public interface IMatchRepository extends JpaRepository<MatchEntity, Long> {
-    Optional<MatchEntity> getMatchByApiId(Long id);
-    @Query("""
-    SELECT m FROM MatchEntity m
-    WHERE (:teamName IS NULL OR LOWER(m.homeTeam.name) LIKE LOWER(CONCAT('%', :teamName, '%'))
-           OR LOWER(m.awayTeam.name) LIKE LOWER(CONCAT('%', :teamName, '%')))
-      AND (:stadiumName IS NULL OR LOWER(m.stadium.name) LIKE LOWER(CONCAT('%', :stadiumName, '%')))
-      AND (cast(:date as date) IS NULL OR cast(m.date as date) = cast(:date as date))
-""")
-    Page<MatchEntity> filterMatches(
-            @Param("teamName") String teamName,
-            @Param("stadiumName") String stadiumName,
-            @Param("date") LocalDate matchDate,
-            Pageable pageable
-    );
-    @Query(value = """
-        SELECT new MatchEntity (
-            m.id,
-            m.apiId,
-            m.homeTeam,
-            m.awayTeam,
-            m.stadium,
-            m.soldTickets,
-            m.date
-        )
-        FROM MatchEntity m
-        ORDER BY m.soldTickets DESC
-        LIMIT 1
-    """)
-    Optional<MatchEntity> getMostPopularMatch();
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "Ticket")
+public class TicketEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @ManyToOne
+    @JsonIgnore
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
+    @ManyToOne
+    @JoinColumn(name = "match_id")
+    private MatchEntity match;
+    private BigDecimal price;
+    @Column(nullable = false, name = "purchase_date")
+    private LocalDateTime purchaseDate;
 }
 </file>
 
@@ -4658,66 +4610,6 @@ public interface ITicketRepository extends JpaRepository<TicketEntity, Long> {
         FROM TicketEntity t
     """)
     BigDecimal getTotalRevenue();
-}
-</file>
-
-<file path="src/main/java/fontys/sem3/individual/backend/security/JwtUtil.java">
-package fontys.sem3.individual.backend.security;
-
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.security.Keys;
-import org.springframework.stereotype.Component;
-
-import java.nio.charset.StandardCharsets;
-import java.security.Key;
-import java.util.Date;
-import java.util.UUID;
-
-
-@Component
-public class JwtUtil {
-    private static final Key SECRET_KEY = Keys.hmacShaKeyFor("RonaldoIsTheGoatSIUUUUUU12345678".getBytes(StandardCharsets.UTF_8));
-
-    public String generateToken(Long id, String userEmail, String role) {
-        return Jwts.builder()
-                .setId(UUID.randomUUID().toString())
-                .claim("userId", id)
-                .claim("role", role)
-                .setSubject(userEmail)
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60)) // 1 hour
-                .signWith(SECRET_KEY, SignatureAlgorithm.HS256)
-                .compact();
-    }
-
-    public Claims extractAllClaims(String token) {
-        try
-        {
-            return Jwts.parserBuilder()
-                    .setSigningKey(SECRET_KEY)
-                    .build()
-                    .parseClaimsJws(token)
-                    .getBody();
-        } catch (Exception e) {
-            e.printStackTrace(); // Of log het netjes met SLF4J als je dat gebruikt
-            return null;
-        }
-    }
-
-    public String extractUserEmail(String token) {
-        Claims claims = extractAllClaims(token);
-        return claims != null ? claims.getSubject() : null;
-    }
-
-    public String extractRole(String token) {
-        return extractAllClaims(token).get("role", String.class);
-    }
-
-    public boolean isTokenValid(String token) {
-        return extractAllClaims(token).getExpiration().after(new Date());
-    }
 }
 </file>
 
@@ -5062,6 +4954,68 @@ public class UserServiceImpl implements IUserService {
 }
 </file>
 
+<file path="src/main/java/fontys/sem3/individual/backend/config/SecurityConfig.java">
+package fontys.sem3.individual.backend.config;
+
+import fontys.sem3.individual.backend.security.JwtRequestFilter;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http, JwtRequestFilter jwtRequestFilter) throws Exception {
+        return http
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/ws/**").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll() // login is public
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/user/**").hasRole("USER")
+                        .anyRequest().authenticated()
+                )
+                .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .build();
+    }
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(List.of("http://localhost:5173","http://localhost","http://localhost:3000","null"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        configuration.setExposedHeaders(List.of("Authorization"));
+        configuration.setAllowCredentials(true); //
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+}
+</file>
+
 <file path="src/main/java/fontys/sem3/individual/backend/controller/StadiumController.java">
 package fontys.sem3.individual.backend.controller;
 
@@ -5086,6 +5040,111 @@ public class StadiumController {
         SearchStadiumRequest searchStadiumRequest = new SearchStadiumRequest(searchQuery, page, size);
 
         return ResponseEntity.ok(stadiumService.searchStadiums(searchStadiumRequest.getSearchQuery(), searchStadiumRequest.getPage(), searchStadiumRequest.getSize()));
+    }
+}
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/persistence/IMatchRepository.java">
+package fontys.sem3.individual.backend.persistence;
+
+import fontys.sem3.individual.backend.persistence.entity.MatchEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDate;
+import java.util.Optional;
+
+public interface IMatchRepository extends JpaRepository<MatchEntity, Long> {
+    Optional<MatchEntity> getMatchByApiId(Long id);
+    @Query("""
+    SELECT m FROM MatchEntity m
+    WHERE (:teamName IS NULL OR LOWER(m.homeTeam.name) LIKE LOWER(CONCAT('%', :teamName, '%'))
+           OR LOWER(m.awayTeam.name) LIKE LOWER(CONCAT('%', :teamName, '%')))
+      AND (:stadiumName IS NULL OR LOWER(m.stadium.name) LIKE LOWER(CONCAT('%', :stadiumName, '%')))
+      AND (cast(:date as date) IS NULL OR cast(m.date as date) = cast(:date as date))
+""")
+    Page<MatchEntity> filterMatches(
+            @Param("teamName") String teamName,
+            @Param("stadiumName") String stadiumName,
+            @Param("date") LocalDate matchDate,
+            Pageable pageable
+    );
+    @Query(value = """
+        SELECT new MatchEntity (
+            m.id,
+            m.apiId,
+            m.homeTeam,
+            m.awayTeam,
+            m.stadium,
+            m.soldTickets,
+            m.date
+        )
+        FROM MatchEntity m
+        ORDER BY m.soldTickets DESC
+        LIMIT 1
+    """)
+    Optional<MatchEntity> getMostPopularMatch();
+}
+</file>
+
+<file path="src/main/java/fontys/sem3/individual/backend/security/JwtUtil.java">
+package fontys.sem3.individual.backend.security;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.stereotype.Component;
+
+import java.nio.charset.StandardCharsets;
+import java.security.Key;
+import java.util.Date;
+import java.util.UUID;
+
+
+@Component
+public class JwtUtil {
+    private static final Key SECRET_KEY = Keys.hmacShaKeyFor("RonaldoIsTheGoatSIUUUUUU12345678".getBytes(StandardCharsets.UTF_8));
+
+    public String generateToken(Long id, String userEmail, String role) {
+        return Jwts.builder()
+                .setId(UUID.randomUUID().toString())
+                .claim("userId", id)
+                .claim("role", role)
+                .setSubject(userEmail)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60)) // 1 hour
+                .signWith(SECRET_KEY, SignatureAlgorithm.HS256)
+                .compact();
+    }
+
+    public Claims extractAllClaims(String token) {
+        try
+        {
+            return Jwts.parserBuilder()
+                    .setSigningKey(SECRET_KEY)
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public String extractUserEmail(String token) {
+        Claims claims = extractAllClaims(token);
+        return claims != null ? claims.getSubject() : null;
+    }
+
+    public String extractRole(String token) {
+        return extractAllClaims(token).get("role", String.class);
+    }
+
+    public boolean isTokenValid(String token) {
+        return extractAllClaims(token).getExpiration().after(new Date());
     }
 }
 </file>
@@ -5342,86 +5401,6 @@ class UserServiceImplTest {
 }
 </file>
 
-<file path="build.gradle">
-plugins {
-	id 'java'
-	id 'org.springframework.boot' version '3.4.2'
-	id 'io.spring.dependency-management' version '1.1.7'
-	id "org.sonarqube" version "6.0.1.5171"
-	id 'jacoco'
-}
-
-group = 'fontys.sem3.individual'
-version = '0.0.1-SNAPSHOT'
-
-java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
-	}
-}
-
-configurations {
-	compileOnly {
-		extendsFrom annotationProcessor
-	}
-}
-
-repositories {
-	mavenCentral()
-}
-sonar {
-	properties {
-		property "sonar.projectKey", "Hattrickets"
-		property "sonar.projectName", "Hattrickets"
-		property "sonar.qualitygate.wait", true
-		property "sonar.host.url", "http://localhost:9000"
-		property "sonar.java.binaries", "build/classes"
-		property "sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/test/jacocoTestReport.xml"
-		property "sonar.token", System.getenv("SONAR_TOKEN")
-	}
-}
-
-jacocoTestReport {
-	reports {
-		xml.required = true
-		html.required = true
-	}
-}
-
-dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-actuator'
-	implementation 'org.springframework.boot:spring-boot-starter-validation'
-	implementation 'org.springframework.boot:spring-boot-starter-web'
-	implementation 'org.springframework.data:spring-data-jpa:3.4.3'
-	compileOnly 'org.projectlombok:lombok'
-	annotationProcessor 'org.projectlombok:lombok'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-	implementation 'com.mysql:mysql-connector-j:8.4.0'
-	implementation 'org.flywaydb:flyway-mysql:10.0.0'
-	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-	implementation 'org.springframework.boot:spring-boot-starter-web'
-	implementation 'jakarta.persistence:jakarta.persistence-api:3.1.0'
-	implementation 'org.hibernate.orm:hibernate-core:6.3.1.Final'
-	testImplementation 'com.h2database:h2:2.2.224'
-	implementation 'org.springframework.boot:spring-boot-starter-security'
-	implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
-	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
-	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
-	implementation 'com.google.api-client:google-api-client:2.2.0'
-	implementation 'org.springframework.boot:spring-boot-starter-websocket'
-	implementation 'org.springframework.boot:spring-boot-starter-security'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testImplementation 'com.h2database:h2'
-	testImplementation 'com.h2database:h2:2.2.224'
-
-}
-
-tasks.named('test') {
-	useJUnitPlatform()
-}
-</file>
-
 <file path="src/main/java/fontys/sem3/individual/backend/business/impl/TicketServiceImpl.java">
 package fontys.sem3.individual.backend.business.impl;
 
@@ -5503,6 +5482,89 @@ public class TicketServiceImpl implements ITicketService {
 }
 </file>
 
+<file path="build.gradle">
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.4.2'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id "org.sonarqube" version "6.0.1.5171"
+	id 'jacoco'
+}
+
+group = 'fontys.sem3.individual'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+sonar {
+	properties {
+		property "sonar.projectKey", "Hattrickets"
+		property "sonar.projectName", "Hattrickets"
+		property "sonar.qualitygate.wait", true
+		property "sonar.host.url", "http://localhost:9000"
+		property "sonar.java.binaries", "build/classes"
+		property "sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/test/jacocoTestReport.xml"
+		property "sonar.token", System.getenv("SONAR_TOKEN")
+	}
+}
+
+jacocoTestReport {
+	reports {
+		xml.required = true
+		html.required = true
+	}
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.data:spring-data-jpa:3.4.3'
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	implementation 'com.mysql:mysql-connector-j:8.4.0'
+	implementation 'org.flywaydb:flyway-mysql:10.0.0'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'jakarta.persistence:jakarta.persistence-api:3.1.0'
+	implementation 'org.hibernate.orm:hibernate-core:6.3.1.Final'
+	testImplementation 'com.h2database:h2:2.2.224'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+	implementation 'com.google.api-client:google-api-client:2.2.0'
+	implementation 'org.springframework.boot:spring-boot-starter-websocket'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'com.h2database:h2'
+	testImplementation 'com.h2database:h2:2.2.224'
+	testImplementation 'org.springframework.security:spring-security-test'
+	implementation 'com.fasterxml.jackson.core:jackson-databind'
+	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+	testImplementation 'org.springframework.restdocs:spring-restdocs-mockmvc'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+</file>
+
 <file path="src/main/java/fontys/sem3/individual/backend/controller/MatchController.java">
 package fontys.sem3.individual.backend.controller;
 
@@ -5573,28 +5635,36 @@ import fontys.sem3.individual.backend.domain.User;
 import fontys.sem3.individual.backend.domain.request.*;
 import fontys.sem3.individual.backend.domain.response.AuthResponse;
 import fontys.sem3.individual.backend.domain.response.CreateUserResponse;
+import fontys.sem3.individual.backend.domain.response.UserResponse;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 
 @RestController
-@RequestMapping("api/auth/users")
+@RequestMapping(value = "api/auth/users", produces = MediaType.APPLICATION_JSON_VALUE)
 @AllArgsConstructor
 public class UserController {
 
     private final IUserService userService;
     private final IAuthService authService;
 
-    @GetMapping("/{id}")
-    public ResponseEntity<User> getUser(@PathVariable(value = "id") final Long id) {
-        final Optional<User> userOptional = userService.getUser(id);
-        return userOptional.map(user -> ResponseEntity.ok().body(user)).orElseGet(() -> ResponseEntity.notFound().build());
+    @GetMapping(value ="/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<UserResponse> getUser(@PathVariable(value = "id") final Long id) {
+        Optional<User> user = userService.getUser(id);
+        if (user.isPresent()) {
+            UserResponse userResponse = UserResponse.builder()
+                    .id(user.get().getId())
+                    .email(user.get().getEmail())
+                    .password(user.get().getPassword())
+                    .role(user.get().getRole())
+                    .build();
+            return ResponseEntity.ok(userResponse);
+        }
+        else
+            return ResponseEntity.notFound().build();
     }
     @PostMapping()
     public ResponseEntity<CreateUserResponse> createUser(@RequestBody @Valid CreateUserRequest userRequest) {

@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
 @RestController
 @RequestMapping("api/auth/seats")
 @AllArgsConstructor
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class SeatController {
     private final ISeatService seatService;
     private final SimpMessagingTemplate messagingTemplate;
