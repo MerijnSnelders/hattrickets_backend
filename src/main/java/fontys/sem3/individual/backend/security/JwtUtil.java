@@ -38,8 +38,7 @@ public class JwtUtil {
                     .parseClaimsJws(token)
                     .getBody();
         } catch (Exception e) {
-            return Jwts.parserBuilder().build().parseClaimsJws("fake")
-                    .getBody();
+            return null;
         }
     }
 
