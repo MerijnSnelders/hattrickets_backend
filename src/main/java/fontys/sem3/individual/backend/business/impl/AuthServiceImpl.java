@@ -99,7 +99,7 @@ public class AuthServiceImpl implements IAuthService {
     public ResponseCookie getCookie(String jwt) {
         return ResponseCookie.from(TOKEN, jwt)
                 .httpOnly(true)
-                .secure(false) // alleen over HTTPS
+                .secure(true) // alleen over HTTPS
                 .path("/") // wordt bij elke request meegestuurd
                 .maxAge(Duration.ofHours(12))
                 .sameSite("Lax") // of "Lax", afhankelijk van je front-backend domeinen
